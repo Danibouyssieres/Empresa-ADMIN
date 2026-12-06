@@ -467,9 +467,9 @@ footer a{color:#fff}
         <select id="b_svc_type" required onchange="onServiceTypeChange(); if(typeof window.actualizarTarifaSegunAgenda==='function') window.actualizarTarifaSegunAgenda();">
           <option value="1">1. Servicio Integral (Acompañamiento + Movilidad Asistida)</option>
           <option value="2">2. Movilidad Asistida</option>
-          <option value="3">3. Cuidados a Domicilio o Trámites Peatonales</option>
-          <option value="4">4. Acompañamiento Clínico en Eventos Sociales</option>
-          <option value="5">5. Programas Interregionales de Alta Cobertura Clínica</option>
+          <option value="3">3. Cuidados a Domicilio y Trámites Peatonales</option>
+          <option value="4">4. Acompañamiento Clínico en Eventos Sociales y Celebraciones</option>
+          <option value="5">5. Programas Interregionales de Alta Cobertura Clínica (Valparaíso y O'Higgins)</option>
         </select>
         <div id="interregionalBlockWarn" class="rule-alert" style="display:none;margin-top:8px">
           ⚠️ Los Programas Interregionales (Valparaíso / O'Higgins) contemplan entre 4 y 6 horas de permanencia más traslados de larga distancia, por lo que únicamente pueden iniciarse en el Turno Mañana.
@@ -1293,9 +1293,9 @@ const PRESET_HOURS=['08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:
 const SVC_NAMES = {
   '1': '1. Servicio Integral (Acompañamiento + Movilidad Asistida)',
   '2': '2. Movilidad Asistida',
-  '3': '3. Cuidados a Domicilio o Trámites Peatonales',
-  '4': '4. Acompañamiento Clínico en Eventos Sociales',
-  '5': '5. Programas Interregionales de Alta Cobertura Clínica'
+  '3': '3. Cuidados a Domicilio y Trámites Peatonales',
+  '4': '4. Acompañamiento Clínico en Eventos Sociales y Celebraciones',
+  '5': "5. Programas Interregionales de Alta Cobertura Clínica (Valparaíso y O'Higgins)"
 };
 
 // Tarifas horarias exactas según tabla oficial
@@ -5922,9 +5922,9 @@ function getSemaforoRedWaText(semaforo){
   let svcName = SVC_NAMES[mode] || '1. Servicio Integral (Acompañamiento + Movilidad Asistida)';
   if(mode === '4'){
     const isConEvento = (selectedEventSubMode === 'con_traslado');
-    svcName = isConEvento ? '4. Acompañamiento en Eventos Sociales (Con Traslados)' : '4. Acompañamiento en Eventos Sociales (Sin Traslado)';
+    svcName = isConEvento ? '4. Acompañamiento Clínico en Eventos Sociales y Celebraciones (Con Movilidad Asistida)' : '4. Acompañamiento Clínico en Eventos Sociales y Celebraciones (Sin desplazamiento)';
   } else if(mode === '5'){
-    svcName = `5. Programas Interregionales (${selectedInterRegion || 'Región de Valparaíso'})`;
+    svcName = `5. Programas Interregionales de Alta Cobertura Clínica (${selectedInterRegion || "Valparaíso y O'Higgins"})`;
   }
 
   const dateStr = ($('#b_date') && $('#b_date').value) || '';
@@ -6620,7 +6620,7 @@ async function submitBooking(ev){
     const mode = $('#b_svc_type').value;
     const isConEvento = (mode === '4' && selectedEventSubMode === 'con_traslado');
     const svcName = mode === '4'
-      ? `4. Acompañamiento Clínico en Eventos Sociales (${isConEvento ? 'Pack Integral con Movilidad Asistida' : 'Plan Asistencia en Recinto'})`
+      ? `4. Acompañamiento Clínico en Eventos Sociales y Celebraciones (${isConEvento ? 'Pack Integral con Movilidad Asistida' : 'Plan Asistencia en Recinto'})`
       : SVC_NAMES[mode];
     const showMap = isMapEnabledForCurrentState();
     const showDest = (mode === '1' || mode === '2' || mode === '5' || isConEvento);
