@@ -179,6 +179,9 @@ select:disabled,input:disabled{background:var(--mist);opacity:0.65;cursor:not-al
 .timeline-card small{min-height:2.8em;line-height:1.3;margin-bottom:8px;display:block;word-break:break-word}
 .timeline-card b{margin-top:auto;display:flex;align-items:flex-end;font-weight:700}
 
+.breakdown li.svc-summary-row{flex-wrap:wrap;gap:4px 12px}
+.breakdown li.svc-summary-row > span{flex:0 0 auto}
+.breakdown li.svc-summary-row > b{flex:1 1 240px;text-align:right;min-width:0;white-space:normal;word-break:normal;overflow-wrap:break-word}
 .breakdown li.total-real-row{border-top:2px solid var(--teal);padding:12px 14px;margin:8px 0 4px;background:rgba(14,74,85,.07);border-radius:10px;align-items:center}
 :root[data-theme="dark"] .breakdown li.total-real-row{background:rgba(45,212,191,.1)}
 .breakdown li.total-real-row .tr-lbl{font-size:1.05rem;font-weight:800;color:var(--teal);letter-spacing:.01em}
@@ -621,21 +624,21 @@ footer a{color:#fff}
             <span class="reg-check" id="regChk_rm"></span>
             <div>
               <strong>Región Metropolitana (RM)</strong>
-              <small>Programa Urbano RM · Movilidad asistida puerta a puerta sin límite de km</small>
+              <small>Modalidad puerta a puerta (ida y vuelta)</small>
             </div>
           </button>
           <button type="button" id="regBtn_valparaiso" class="reg-sq active" onclick="selectInterRegion('Región de Valparaíso')">
             <span class="reg-check" id="regChk_valparaiso">✓</span>
             <div>
               <strong>Región de Valparaíso</strong>
-              <small>Movilidad asistida puerta a puerta (ida y vuelta)</small>
+              <small>Modalidad puerta a puerta (ida y vuelta)</small>
             </div>
           </button>
           <button type="button" id="regBtn_ohiggins" class="reg-sq" onclick="selectInterRegion('Región de O\'Higgins')">
             <span class="reg-check" id="regChk_ohiggins"></span>
             <div>
               <strong>Región de O'Higgins</strong>
-              <small>Movilidad asistida puerta a puerta (ida y vuelta)</small>
+              <small>Modalidad puerta a puerta (ida y vuelta)</small>
             </div>
           </button>
         </div>
@@ -978,7 +981,7 @@ footer a{color:#fff}
         <div class="gt-grid">
           <div>
             <ul class="breakdown" style="border-top:0;padding-top:0;margin-top:0">
-              <li><span id="dirSvcLbl">Modalidad seleccionada:</span> <b id="dirSvcName">Cuidados a Domicilio</b></li>
+              <li class="svc-summary-row"><span id="dirSvcLbl">Modalidad seleccionada:</span> <b id="dirSvcName">Cuidados a Domicilio</b></li>
               <li id="dirRegionRow" style="display:none"><span>Región del programa:</span> <b id="dirRegionVal">Región de Valparaíso</b></li>
               <li><span id="dirTimeLbl">Valor por Tiempo de Asistencia:</span> <b id="dirTimeDesc">2 h ($24.000) · Hábil</b></li>
               <li class="total-real-row">
@@ -1537,12 +1540,12 @@ function selectInterRegion(regName){
   if($('#pillProg4_title')){
     $('#pillProg4_title').textContent = isRM ? 'Programa Urbano RM — 4 Horas' : 'Programa Interregional Estándar';
     $('#pillProg4_desc').textContent = isRM ? '4 horas de atención clínica en destino (sin límite de km en RM)' : 'Hasta 4 horas de permanencia/asistencia en destino';
-    $('#pillProg4_val').textContent = isRM ? '$85.000' : '$250.000';
+    $('#pillProg4_val').textContent = isRM ? '$95.000' : '$250.000';
   }
   if($('#pillProg6_title')){
     $('#pillProg6_title').textContent = isRM ? 'Programa Urbano RM — 6 Horas' : 'Programa Crónico / Oncológico';
     $('#pillProg6_desc').textContent = isRM ? '6 horas de atención clínica en destino (sin límite de km en RM)' : 'Hasta 6 horas de cobertura continua (ideal quimioterapias, diálisis o cirugías)';
-    $('#pillProg6_val').textContent = isRM ? '$120.000' : '$300.000';
+    $('#pillProg6_val').textContent = isRM ? '$125.000' : '$300.000';
   }
 
   const dirVal = $('#dirRegionVal');
@@ -3273,7 +3276,7 @@ function recalcAll(){
     if(!isRMProg && (h >= 6 || h * 60 + m > 360)){
       m = 0;
     }
-    const basePkgCost = isRMProg ? (h === 6 ? 120000 : 85000) : (h === 6 ? 300000 : 250000);
+    const basePkgCost = isRMProg ? (h === 6 ? 125000 : 95000) : (h === 6 ? 300000 : 250000);
     const progShortName = isRMProg ? `Programa Urbano RM (${h} hrs)` : (h === 6 ? 'Programa Crónico / Oncológico' : 'Programa Estándar');
     const extraHours = Math.floor(m / 60);
     const extraHalf = (m % 60 === 30) ? 1 : 0;
@@ -6071,7 +6074,7 @@ function getSemaforoRedWaText(semaforo){
     const h = selectedInterProgram || 4;
     const isRMProg = (selectedInterRegion === 'Región Metropolitana');
     const m = +($('#selMins34') ? $('#selMins34').value : 0) || 0;
-    const baseVal = isRMProg ? (h === 6 ? 120000 : 85000) : (h === 6 ? 300000 : 250000);
+    const baseVal = isRMProg ? (h === 6 ? 125000 : 95000) : (h === 6 ? 300000 : 250000);
     const planName = isRMProg ? `Programa Urbano RM (${h} hrs)` : ((h === 6) ? 'Programa Crónico / Oncológico (6 hrs)' : 'Programa Estándar (4 hrs)');
     breakdownLines.push(`• Plan base contratado: ${planName} (${$c(baseVal)})`);
     if(m > 0){

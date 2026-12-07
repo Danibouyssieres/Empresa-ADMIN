@@ -2389,7 +2389,7 @@ function form(){
             <option value="2">2. Movilidad Asistida</option>
             <option value="3">3. Cuidados a Domicilio</option>
             <option value="4">4. Acompañamiento en Eventos Sociales</option>
-            <option value="5">5. Programas Interregionales</option>
+            <option value="5">5. Programas Especiales Regionales (RM, Valparaíso y O'Higgins)</option>
           </select>
         </div>
 
@@ -2456,11 +2456,14 @@ function form(){
         </div>
       </div>
 
-      <!-- SECCIÓN DINÁMICA: OPCIONES MODALIDAD 5 (PROGRAMAS INTERREGIONALES) -->
+      <!-- SECCIÓN DINÁMICA: OPCIONES MODALIDAD 5 (PROGRAMAS ESPECIALES REGIONALES) -->
       <div class="g" style="margin-bottom:14px;display:none;background:rgba(14,116,144,0.06);border:1px solid rgba(14,116,144,0.25);border-radius:10px;padding:12px" id="row_inter_options">
         <div style="grid-column:1/-1;margin-bottom:10px">
-          <label style="font-size:12px;font-weight:700;color:var(--pri);margin-bottom:6px;display:block">Región del Programa Interregional *</label>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <label style="font-size:12px;font-weight:700;color:var(--pri);margin-bottom:6px;display:block">Región del Programa Especial Regional *</label>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">
+            <button type="button" id="admin_reg_rm" class="btn-sub" onclick="selectAdminInterRegion('Región Metropolitana')" style="padding:10px 14px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-weight:700;border-radius:8px;cursor:pointer;text-align:center">
+              Región Metropolitana (RM)
+            </button>
             <button type="button" id="admin_reg_valpo" class="btn-sub" onclick="selectAdminInterRegion('Región de Valparaíso')" style="padding:10px 14px;border:2px solid var(--pri);background:rgba(14,116,144,0.12);color:var(--pri);font-weight:800;border-radius:8px;cursor:pointer;text-align:center">
               ✓ Región de Valparaíso
             </button>
@@ -2470,7 +2473,7 @@ function form(){
           </div>
         </div>
         <div>
-          <label for="aq_inter_plan"><b>Plan Interregional *</b></label>
+          <label for="aq_inter_plan"><b>Plan Regional *</b></label>
           <select id="aq_inter_plan" onchange="calcAdminQuote()" style="font-weight:700">
             <option value="estandar" selected>Programa Estándar (hasta 4 hrs) - $250.000</option>
             <option value="cronico">Programa Crónico / Oncológico (hasta 6 hrs) - $300.000</option>
@@ -3173,27 +3176,48 @@ function onAdminModeChange(){
 
 function selectAdminInterRegion(region, forceAddress = true){
   qState.interRegion = region;
-  const isValpo = region.includes('Valparaíso') || region.includes('Valparaiso');
+  const isRM = region.toLowerCase().includes('metropolitana');
+  const isValpo = !isRM && (region.includes('Valparaíso') || region.includes('Valparaiso'));
+  const isOhig = !isRM && !isValpo;
+  const btnRM = $('#admin_reg_rm');
   const btnValpo = $('#admin_reg_valpo');
   const btnOhig = $('#admin_reg_ohig');
+  if(btnRM){
+    btnRM.style.borderColor = isRM ? 'var(--pri)' : 'var(--line)';
+    btnRM.style.background = isRM ? 'rgba(14,116,144,0.12)' : 'var(--card)';
+    btnRM.style.color = isRM ? 'var(--pri)' : 'var(--txt)';
+    btnRM.style.fontWeight = isRM ? '800' : '700';
+    btnRM.innerHTML = (isRM ? '✓ ' : '') + 'Región Metropolitana (RM)';
+  }
   if(btnValpo){
     btnValpo.style.borderColor = isValpo ? 'var(--pri)' : 'var(--line)';
     btnValpo.style.background = isValpo ? 'rgba(14,116,144,0.12)' : 'var(--card)';
     btnValpo.style.color = isValpo ? 'var(--pri)' : 'var(--txt)';
+    btnValpo.style.fontWeight = isValpo ? '800' : '700';
     btnValpo.innerHTML = (isValpo ? '✓ ' : '') + 'Región de Valparaíso';
   }
   if(btnOhig){
-    btnOhig.style.borderColor = !isValpo ? 'var(--pri)' : 'var(--line)';
-    btnOhig.style.background = !isValpo ? 'rgba(14,116,144,0.12)' : 'var(--card)';
-    btnOhig.style.color = !isValpo ? 'var(--pri)' : 'var(--txt)';
-    btnOhig.innerHTML = (!isValpo ? '✓ ' : '') + "Región de O'Higgins";
+    btnOhig.style.borderColor = isOhig ? 'var(--pri)' : 'var(--line)';
+    btnOhig.style.background = isOhig ? 'rgba(14,116,144,0.12)' : 'var(--card)';
+    btnOhig.style.color = isOhig ? 'var(--pri)' : 'var(--txt)';
+    btnOhig.style.fontWeight = isOhig ? '800' : '700';
+    btnOhig.innerHTML = (isOhig ? '✓ ' : '') + "Región de O'Higgins";
+  }
+
+  const planSel = $('#aq_inter_plan');
+  if(planSel && planSel.options.length >= 2){
+    planSel.options[0].textContent = isRM ? 'Programa Urbano RM (4 hrs) - $95.000' : 'Programa Estándar (hasta 4 hrs) - $250.000';
+    planSel.options[1].textContent = isRM ? 'Programa Urbano RM (6 hrs) - $125.000' : 'Programa Crónico / Oncológico (hasta 6 hrs) - $300.000';
   }
 
   const curFrom = ($('#aq_from') && $('#aq_from').value) || '';
-  const needsFromUpdate = forceAddress || !curFrom || (isValpo && curFrom.includes('Rancagua')) || (!isValpo && (curFrom.includes('Viña') || curFrom.includes('Valparaíso')));
+  const needsFromUpdate = forceAddress || !curFrom || (isValpo && curFrom.includes('Rancagua')) || (isOhig && (curFrom.includes('Viña') || curFrom.includes('Valparaíso')));
 
   if(needsFromUpdate){
-    if(isValpo){
+    if(isRM){
+      adminPtFrom = { lat: -33.5110, lon: -70.7524, label: 'Maipú, Región Metropolitana' };
+      if($('#aq_from')) $('#aq_from').value = adminPtFrom.label;
+    } else if(isValpo){
       adminPtFrom = { lat: -33.0245, lon: -71.5518, label: 'Av. Libertad 450, Viña del Mar' };
       if($('#aq_from')) $('#aq_from').value = adminPtFrom.label;
     } else {
@@ -3916,8 +3940,9 @@ function calcAdminQuote(){
     const planKey = ($('#aq_inter_plan') && $('#aq_inter_plan').value) || 'estandar';
     const extraSelect = $('#aq_inter_extra');
     const noteEl = $('#lbl_inter_note');
+    const isRMProg = (qState.interRegion || '').toLowerCase().includes('metropolitana');
 
-    if(planKey === 'cronico'){
+    if(!isRMProg && planKey === 'cronico'){
       if(extraSelect){
         extraSelect.value = '0';
         extraSelect.disabled = true;
@@ -3937,24 +3962,24 @@ function calcAdminQuote(){
       }
     }
 
-    const extraKey = (planKey === 'cronico') ? '0' : ((extraSelect && extraSelect.value) || '0');
+    const extraKey = (!isRMProg && planKey === 'cronico') ? '0' : ((extraSelect && extraSelect.value) || '0');
 
     qState.interPlan = planKey;
 
     const planCfg = INTER_PLANS[planKey] || INTER_PLANS.estandar;
     const extraCfg = INTER_EXTRAS[extraKey] || INTER_EXTRAS['0'];
 
-    const baseFare = planCfg.fare;
+    const baseFare = isRMProg ? (planKey === 'cronico' ? 125000 : 95000) : planCfg.fare;
     const extraFare = extraCfg.fare;
 
     stayMin = planCfg.dur + extraCfg.min;
     qState.stayMin = stayMin;
     qState.interExtraMin = extraCfg.min;
 
-    // Horarios y traslados carreteros reales
+    // Horarios y traslados reales
     const timeVal = ($('#aq_time') && $('#aq_time').value) || '07:30';
     const startMin = tm(timeVal);
-    const idaMin = adminRouteIdaMin > 0 ? adminRouteIdaMin : 90;
+    const idaMin = adminRouteIdaMin > 0 ? adminRouteIdaMin : (isRMProg ? 30 : 90);
     const retornoMin = adminRouteVueltaMin > 0 ? adminRouteVueltaMin : idaMin;
     const abordajeMin = 10;
 
@@ -3973,7 +3998,7 @@ function calcAdminQuote(){
     if(helperEl){
       helperEl.style.display = 'block';
       const appTimeVal = ($('#aq_app_time') && $('#aq_app_time').value) ? ` (Cita: ${$('#aq_app_time').value} hrs)` : '';
-      helperEl.innerHTML = `🚗 Inicio en domicilio: <b>${fm(startMin)} hrs</b> · Llegada Santiago (~${idaMin}m desplazamiento + 10m abordaje): <b>${fm(llegadaSantiagoMin)} hrs</b>${appTimeVal} · Retorno estimado: <b>${fm(retornoHogarMin)} hrs</b> (${fmtHoursClean(fullCircuitMin)})`;
+      helperEl.innerHTML = `🚗 Inicio en domicilio: <b>${fm(startMin)} hrs</b> · Llegada destino (~${idaMin}m desplazamiento + 10m abordaje): <b>${fm(llegadaSantiagoMin)} hrs</b>${appTimeVal} · Retorno estimado: <b>${fm(retornoHogarMin)} hrs</b> (${fmtHoursClean(fullCircuitMin)})`;
       helperEl.style.color = 'var(--pri)';
     }
 
@@ -3983,7 +4008,9 @@ function calcAdminQuote(){
     floorApplied = false;
 
     kmLabel = 'Incluido';
-    timeLabel = `${planKey === 'estandar' ? 'Estándar 4h' : 'Crónico 6h'}${extraCfg.min > 0 ? ` (+${extraCfg.min}m)` : ''}`;
+    timeLabel = isRMProg
+      ? `Urbano RM ${planKey === 'cronico' ? '6h' : '4h'}${extraCfg.min > 0 ? ` (+${extraCfg.min}m)` : ''}`
+      : `${planKey === 'estandar' ? 'Estándar 4h' : 'Crónico 6h'}${extraCfg.min > 0 ? ` (+${extraCfg.min}m)` : ''}`;
   }
 
   qState.kmCost = kmCost;
@@ -4168,7 +4195,7 @@ function sendAdminQuoteWhatsApp(){
     '2': '2. Movilidad Asistida',
     '3': '3. Cuidados a Domicilio',
     '4': '4. Acompañamiento en Eventos Sociales',
-    '5': '5. Programas Interregionales'
+    '5': "5. Programas Especiales Regionales (RM, Valparaíso y O'Higgins)"
   };
 
   const mob = ($('#aq_mob') && $('#aq_mob').value) || 'Autovalente';
@@ -5528,6 +5555,7 @@ function calculateFieldLiquidation(s, elapsedMin, parkingAmount, customAbono, de
   let effectivePlaceMin = rawElapsedMin;
   let basePackageHours = 4;
   let basePackageFare = baseContractFare;
+  let isRMProgram = false;
 
   if (mode === '4') {
     // MODALIDAD 4 (Eventos Sociales): NUNCA cobra kilometraje (tarifas planas cerradas)
@@ -5600,91 +5628,142 @@ function calculateFieldLiquidation(s, elapsedMin, parkingAmount, customAbono, de
     effectiveElapsedMin = billedVenueMin;
 
   } else if (mode === '5') {
-    // MODALIDAD 5 (Programas Interregionales): NUNCA cobra kilometraje (tarifas planas cerradas)
+    // MODALIDAD 5 (Programas Especiales Regionales): NUNCA cobra kilometraje (tarifas planas cerradas)
     kmTot = 0;
     kmCost = 0;
 
-    // Detección estricta y explícita del plan contratado originalmente:
-    // 1. Programa Estándar (4 hrs base = $250.000, admite fracciones extras sobre 4 hrs)
-    // 2. Programa Crónico / Oncológico (6 hrs cerradas improrrogables = $300.000, sin extras)
-    let isCronicoContracted = false;
-    const obsSearch = `${s.obs || ''} ${s.dx || ''} ${s.plan || ''} ${s.motivo || ''} ${s.detalle || ''} ${s.programa || ''} ${s.programa_interregional || ''} ${s.destino_interregional || ''}`;
-    
-    const isExplicitCronico = (
-      s.interPlan === 'cronico' ||
-      s.inter_plan === 'cronico' ||
-      s.selectedInterProgram === 6 ||
-      s.interProgram === 6 ||
-      /\[InterPlan:\s*cronico\]/i.test(s.obs || '') ||
-      /(?:cr[oó]nico|oncol[oó]gico)/i.test(obsSearch)
-    );
+    const obsSearch = `${s.obs || ''} ${s.dx || ''} ${s.plan || ''} ${s.motivo || ''} ${s.detalle || ''} ${s.programa || ''} ${s.programa_interregional || ''} ${s.destino_interregional || ''} ${s.interRegion || ''} ${s.inter_region || ''}`;
+    const hasInterregExplicit = /valpara[ií]so|vi[ñn]a|o'?higgins|rancagua|cr[oó]nico|oncol[oó]gico|est[aá]ndar/i.test(obsSearch) && !/regi[oó]n\s+metropolitana|programa\s+urbano/i.test(obsSearch);
+    isRMProgram = /regi[oó]n\s+metropolitana|programa\s+urbano|\bRM\b/i.test(obsSearch) || (!hasInterregExplicit && baseContractFare > 0 && baseContractFare < 200000);
 
-    const isExplicitEstandar = (
-      s.interPlan === 'estandar' ||
-      s.inter_plan === 'estandar' ||
-      s.selectedInterProgram === 4 ||
-      s.interProgram === 4 ||
-      /\[InterPlan:\s*estandar\]/i.test(s.obs || '') ||
-      /(?:programa\s+est[aá]ndar|est[aá]ndar\s*\(hasta\s*4\s*hrs\))/i.test(obsSearch)
-    );
-    
-    if (isExplicitCronico) {
-      isCronicoContracted = true;
-    } else if (isExplicitEstandar) {
-      isCronicoContracted = false;
-    } else if (baseContractFare >= 300000) {
-      isCronicoContracted = true;
+    if (isRMProgram) {
+      // Programa Urbano Región Metropolitana (RM): 4 hrs = $95.000, 6 hrs = $125.000 (+ tramos extra de 30 min)
+      const is6hContracted = (
+        s.interPlan === 'cronico' ||
+        s.inter_plan === 'cronico' ||
+        s.selectedInterProgram === 6 ||
+        s.interProgram === 6 ||
+        /\[InterPlan:\s*cronico\]/i.test(s.obs || '') ||
+        /6\s*h(?:oras?|rs)/i.test(obsSearch) ||
+        baseContractFare >= 125000
+      );
+      const contractedPackageMin = is6hContracted ? 360 : 240;
+
+      travelAndBoardingMin = 0;
+      let stayMinContract = Number(s.stayMin ?? s.stay_min ?? 0);
+      if (!stayMinContract && s.obs) {
+        const mStay = s.obs.match(/\[StayMin:\s*(\d+)\]/i);
+        if (mStay) stayMinContract = parseInt(mStay[1], 10);
+      }
+      if (!stayMinContract) stayMinContract = contractedPackageMin;
+
+      if (s.dur && s.dur > stayMinContract) {
+        travelAndBoardingMin = s.dur - stayMinContract;
+      } else {
+        travelAndBoardingMin = 10 + 30 + 30; // 70 min urbano RM
+      }
+
+      effectivePlaceMin = Math.max(0, rawElapsedMin - travelAndBoardingMin);
+
+      const use6hBase = is6hContracted && effectivePlaceMin > 240;
+      basePackageHours = use6hBase ? 6 : 4;
+      const basePackageMin = basePackageHours * 60;
+      const valorBasePrograma = use6hBase ? 125000 : 95000;
+      basePackageFare = valorBasePrograma;
+
+      const billedDestMin = Math.max(basePackageMin, Math.ceil(effectivePlaceMin / 30) * 30);
+      const extraDestMin = Math.max(0, billedDestMin - basePackageMin);
+      extraBlocks = Math.round(extraDestMin / 30);
+      const extraHours = Math.floor(extraDestMin / 60);
+      const extraHalf = (extraDestMin % 60 === 30) ? 1 : 0;
+      extraCost = (extraHours * 25000) + (extraHalf * 15000);
+
+      billedMin = billedDestMin;
+      horasBase = billedDestMin / 60;
+      tiempoBaseCost = valorBasePrograma;
+      subtotalReal = valorBasePrograma + extraCost;
+      diffMin = extraDestMin;
+
+      minDurationMin = 240;
+      timeFloorReason = 'Mínimo de 4 hrs del Programa Urbano RM';
+      timeFloorApplied = effectivePlaceMin < 240;
+      effectiveElapsedMin = billedDestMin;
     } else {
-      isCronicoContracted = false; // Por defecto siempre es Programa Estándar (4 hrs)
+      // Valparaíso / O'Higgins:
+      // 1. Programa Estándar (4 hrs base = $250.000, admite fracciones extras sobre 4 hrs)
+      // 2. Programa Crónico / Oncológico (6 hrs cerradas improrrogables = $300.000, sin extras)
+      let isCronicoContracted = false;
+
+      const isExplicitCronico = (
+        s.interPlan === 'cronico' ||
+        s.inter_plan === 'cronico' ||
+        s.selectedInterProgram === 6 ||
+        s.interProgram === 6 ||
+        /\[InterPlan:\s*cronico\]/i.test(s.obs || '') ||
+        /(?:cr[oó]nico|oncol[oó]gico)/i.test(obsSearch)
+      );
+
+      const isExplicitEstandar = (
+        s.interPlan === 'estandar' ||
+        s.inter_plan === 'estandar' ||
+        s.selectedInterProgram === 4 ||
+        s.interProgram === 4 ||
+        /\[InterPlan:\s*estandar\]/i.test(s.obs || '') ||
+        /(?:programa\s+est[aá]ndar|est[aá]ndar\s*\(hasta\s*4\s*hrs\))/i.test(obsSearch)
+      );
+
+      if (isExplicitCronico) {
+        isCronicoContracted = true;
+      } else if (isExplicitEstandar) {
+        isCronicoContracted = false;
+      } else if (baseContractFare >= 300000) {
+        isCronicoContracted = true;
+      } else {
+        isCronicoContracted = false;
+      }
+
+      const contractedPackageMin = isCronicoContracted ? 360 : 240;
+
+      travelAndBoardingMin = 0;
+      let stayMinContract = Number(s.stayMin ?? s.stay_min ?? 0);
+      if (!stayMinContract && s.obs) {
+        const mStay = s.obs.match(/\[StayMin:\s*(\d+)\]/i);
+        if (mStay) stayMinContract = parseInt(mStay[1], 10);
+      }
+      if (!stayMinContract) stayMinContract = contractedPackageMin;
+
+      if (s.dur && s.dur > stayMinContract) {
+        travelAndBoardingMin = s.dur - stayMinContract;
+      } else {
+        travelAndBoardingMin = 10 + 90 + 90; // 190 min estándar interregional
+      }
+
+      effectivePlaceMin = Math.max(0, rawElapsedMin - travelAndBoardingMin);
+
+      const isCronicoPlan = isCronicoContracted && effectivePlaceMin > 240;
+      basePackageHours = isCronicoPlan ? 6 : 4;
+      const basePackageMin = basePackageHours * 60;
+      const valorBasePrograma = isCronicoPlan ? 300000 : 250000;
+      basePackageFare = valorBasePrograma;
+
+      const billedDestMin = isCronicoPlan ? basePackageMin : Math.max(basePackageMin, Math.ceil(effectivePlaceMin / 30) * 30);
+      const extraDestMin = isCronicoPlan ? 0 : Math.max(0, billedDestMin - basePackageMin);
+      extraBlocks = isCronicoPlan ? 0 : Math.round(extraDestMin / 30);
+      const extraHours = Math.floor(extraDestMin / 60);
+      const extraHalf = (extraDestMin % 60 === 30) ? 1 : 0;
+      extraCost = isCronicoPlan ? 0 : ((extraHours * 25000) + (extraHalf * 15000));
+
+      billedMin = billedDestMin;
+      horasBase = billedDestMin / 60;
+      tiempoBaseCost = valorBasePrograma;
+      subtotalReal = valorBasePrograma + extraCost;
+      diffMin = extraDestMin;
+
+      minDurationMin = 240;
+      timeFloorReason = 'Mínimo de 4 hrs del programa estándar';
+      timeFloorApplied = effectivePlaceMin < 240;
+      effectiveElapsedMin = billedDestMin;
     }
-
-    const contractedPackageMin = isCronicoContracted ? 360 : 240;
-
-    // Modalidad 5 SIEMPRE incluye traslado interregional ida y vuelta + abordaje:
-    travelAndBoardingMin = 0;
-    let stayMinContract = Number(s.stayMin ?? s.stay_min ?? 0);
-    if (!stayMinContract && s.obs) {
-      const mStay = s.obs.match(/\[StayMin:\s*(\d+)\]/i);
-      if (mStay) stayMinContract = parseInt(mStay[1], 10);
-    }
-    if (!stayMinContract) stayMinContract = contractedPackageMin;
-
-    if (s.dur && s.dur > stayMinContract) {
-      travelAndBoardingMin = s.dur - stayMinContract;
-    } else {
-      travelAndBoardingMin = 10 + 90 + 90; // 190 min estándar interregional
-    }
-
-    // Minutos efectivos en destino clínico en Santiago:
-    effectivePlaceMin = Math.max(0, rawElapsedMin - travelAndBoardingMin);
-
-    // Regla de tiempo real: si contrató Crónico/Oncológico (6 hrs) pero ocupó <= 4 hrs (240 min), descuenta y liquida Estándar (4 hrs = $250.000).
-    // Piso mínimo garantizado de Modalidad 5: siempre Programa Estándar de 4 hrs ($250.000).
-    const isCronicoPlan = isCronicoContracted && effectivePlaceMin > 240;
-    basePackageHours = isCronicoPlan ? 6 : 4;
-    const basePackageMin = basePackageHours * 60; // 240 o 360 min
-    const valorBasePrograma = isCronicoPlan ? 300000 : 250000;
-    basePackageFare = valorBasePrograma;
-
-    // Crónico / Oncológico es cobertura cerrada de 6 horas improrrogable (sin bloques extras).
-    // Estándar mantiene piso de 4 hrs y cobra eventuales fracciones extras sobre las 4 hrs.
-    const billedDestMin = isCronicoPlan ? basePackageMin : Math.max(basePackageMin, Math.ceil(effectivePlaceMin / 30) * 30);
-    const extraDestMin = isCronicoPlan ? 0 : Math.max(0, billedDestMin - basePackageMin);
-    extraBlocks = isCronicoPlan ? 0 : Math.round(extraDestMin / 30);
-    const extraHours = Math.floor(extraDestMin / 60);
-    const extraHalf = (extraDestMin % 60 === 30) ? 1 : 0;
-    extraCost = isCronicoPlan ? 0 : ((extraHours * 25000) + (extraHalf * 15000));
-
-    billedMin = billedDestMin;
-    horasBase = billedDestMin / 60;
-    tiempoBaseCost = valorBasePrograma;
-    subtotalReal = valorBasePrograma + extraCost;
-    diffMin = extraDestMin;
-
-    minDurationMin = 240;
-    timeFloorReason = 'Mínimo de 4 hrs del programa estándar';
-    timeFloorApplied = effectivePlaceMin < 240;
-    effectiveElapsedMin = billedDestMin;
   } else if (mode === '2') {
     // MODALIDAD 2 (Traslado Exclusivo con Espera):
     kmTot = Number(s.kmTotal ?? s.km_total ?? s.km ?? s.totalKm ?? 0);
@@ -5846,6 +5925,7 @@ function calculateFieldLiquidation(s, elapsedMin, parkingAmount, customAbono, de
     baseFare: baseContractFare,
     basePackageHours: (mode === '4' || mode === '5') ? basePackageHours : undefined,
     basePackageFare: (mode === '4' || mode === '5') ? basePackageFare : undefined,
+    isRMProgram: (mode === '5') ? isRMProgram : false,
     travelAndBoardingMin: (mode === '4' || mode === '5') ? travelAndBoardingMin : 0,
     effectivePlaceMin: (mode === '4' || mode === '5') ? effectivePlaceMin : rawElapsedMin,
     jornada,
@@ -5940,7 +6020,7 @@ function renderFieldCheckoutSummary(s){
     '2': 'Modalidad 2: Movilidad Asistida',
     '3': 'Modalidad 3: Cuidados a Domicilio',
     '4': 'Modalidad 4: Acompañamiento en Eventos',
-    '5': 'Modalidad 5: Programa Interregional'
+    '5': "Modalidad 5: Programas Especiales Regionales (RM, Valparaíso y O'Higgins)"
   };
 
   let detectedMode = s.svcType || s.svc_type || s.modalidad || s.mode;
@@ -6436,7 +6516,7 @@ function ejecutarFinalizacionYDescargaPdfAdmin(customOpts){
     '2': '2. Movilidad Asistida',
     '3': '3. Cuidados a Domicilio',
     '4': '4. Acompañamiento en Eventos Sociales',
-    '5': '5. Programas Interregionales'
+    '5': "5. Programas Especiales Regionales (RM, Valparaíso y O'Higgins)"
   };
   if($('#pdfSvcModalidad')) $('#pdfSvcModalidad').textContent = MODALIDAD_LABELS_PDF[mode] || `Modalidad ${mode}`;
   let finalAyudaTecnica = s.ayudaTecnica || s.ayuda_tecnica || '';
@@ -6502,27 +6582,32 @@ function ejecutarFinalizacionYDescargaPdfAdmin(customOpts){
         `;
       }
     } else if(mode === '5'){
-      // MODALIDAD 5 (Programas Interregionales - Tarifa Plana Cerrada Ida/Vuelta):
+      // MODALIDAD 5 (Programas Especiales Regionales - Tarifa Plana Cerrada Ida/Vuelta):
       // NUNCA imprime fila de cobro por kilómetro ni división por hora base.
-      let regionName = s.interRegion || "Región de Valparaíso";
-      const textToCheck = `${s.destino_interregional || ''} ${s.programa_interregional || ''} ${s.interRegion || ''} ${s.obs || ''} ${s.from || ''} ${s.to || ''}`;
-      if(/o'?higgins|rancagua|machalí|machali|san fernando|rengo/i.test(textToCheck)){
+      const textToCheck = `${s.destino_interregional || ''} ${s.programa_interregional || ''} ${s.interRegion || ''} ${s.obs || ''} ${s.dx || ''} ${s.from || ''} ${s.to || ''}`;
+      const isRMProg5 = Boolean(calc.isRMProgram) || /regi[oó]n\s+metropolitana|programa\s+urbano/i.test(textToCheck);
+      let regionName = isRMProg5 ? "Región Metropolitana" : (s.interRegion || "Región de Valparaíso");
+      if(!isRMProg5 && /o'?higgins|rancagua|machalí|machali|san fernando|rengo/i.test(textToCheck)){
         regionName = "Región de O'Higgins";
       }
 
-      // Detección dinámica y fiel al programa finalmente liquidado en calc
-      const isCronicoPlan = (calc.basePackageHours === 6);
-      let progName = isCronicoPlan
-        ? `Programa Crónico / Oncológico (6 hrs) - ${regionName}`
-        : `Programa Estándar - ${regionName}`;
+      const is6hPlan = (calc.basePackageHours === 6);
+      let progName = '';
+      if(isRMProg5){
+        progName = `Programa Urbano — Región Metropolitana (${is6hPlan ? '6 hrs' : '4 hrs'})`;
+      } else {
+        progName = is6hPlan
+          ? `Programa Crónico / Oncológico (6 hrs) - ${regionName}`
+          : `Programa Estándar - ${regionName}`;
+      }
 
-      const valorBasePrograma = calc.basePackageFare || (isCronicoPlan ? 300000 : 250000);
-      const extraFare = isCronicoPlan ? 0 : Math.max(0, Number(calc.extraCost ?? (calc.subtotalReal - valorBasePrograma)));
+      const valorBasePrograma = calc.basePackageFare || (isRMProg5 ? (is6hPlan ? 125000 : 95000) : (is6hPlan ? 300000 : 250000));
+      const extraFare = (!isRMProg5 && is6hPlan) ? 0 : Math.max(0, Number(calc.extraCost ?? (calc.subtotalReal - valorBasePrograma)));
 
-      // Fila 1: Programa Interregional (Tarifa Plana Ida/Vuelta)
+      // Fila 1: Programa Especial Regional (Tarifa Plana Ida/Vuelta)
       itemsHtml += `
         <tr>
-          <td style="padding:6px 10px;border:1px solid #cbd5e1;box-sizing:border-box"><b>Programa Interregional (Tarifa Plana Ida/Vuelta)</b></td>
+          <td style="padding:6px 10px;border:1px solid #cbd5e1;box-sizing:border-box"><b>Programa Especial Regional (Tarifa Plana Ida/Vuelta)</b></td>
           <td style="padding:6px 10px;border:1px solid #cbd5e1;box-sizing:border-box">${progName}</td>
           <td style="padding:6px 12px;border:1px solid #cbd5e1;text-align:right;box-sizing:border-box;white-space:nowrap">${$c(valorBasePrograma)}</td>
         </tr>
