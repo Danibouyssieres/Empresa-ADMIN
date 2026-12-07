@@ -469,10 +469,10 @@ footer a{color:#fff}
           <option value="2">2. Movilidad Asistida</option>
           <option value="3">3. Cuidados a Domicilio y Trámites Peatonales</option>
           <option value="4">4. Acompañamiento Clínico en Eventos Sociales y Celebraciones</option>
-          <option value="5">5. Programas Interregionales de Alta Cobertura Clínica (Valparaíso y O'Higgins)</option>
+          <option value="5">5. Programas Especiales Regionales (RM, Valparaíso y O'Higgins)</option>
         </select>
         <div id="interregionalBlockWarn" class="rule-alert" style="display:none;margin-top:8px">
-          ⚠️ Los Programas Interregionales (Valparaíso / O'Higgins) contemplan entre 4 y 6 horas de permanencia más traslados de larga distancia, por lo que únicamente pueden iniciarse en el Turno Mañana.
+          ⚠️ Los Programas Especiales Regionales (RM, Valparaíso y O'Higgins) contemplan 4 o 6 horas de atención en destino más traslados puerta a puerta sin límite de km, por lo que inician en el Turno Mañana.
         </div>
       </div>
 
@@ -613,10 +613,17 @@ footer a{color:#fff}
         </div>
       </div>
 
-      <!-- SELECTOR EXCLUSIVO MODALIDAD 5: 2 CUADRADOS PARA MARCAR REGIÓN (VALPARAÍSO U O'HIGGINS) -->
+      <!-- SELECTOR EXCLUSIVO MODALIDAD 5: REGIÓN (RM, VALPARAÍSO U O'HIGGINS) -->
       <div id="interregionalRegionBox" class="interregional-box">
-        <label style="color:var(--teal);font-size:.96rem">Seleccione la región de origen de su Programa Interregional *</label>
+        <label style="color:var(--teal);font-size:.96rem">Seleccione la región de su Programa Especial Regional *</label>
         <div class="region-squares">
+          <button type="button" id="regBtn_rm" class="reg-sq" onclick="selectInterRegion('Región Metropolitana')">
+            <span class="reg-check" id="regChk_rm"></span>
+            <div>
+              <strong>Región Metropolitana (RM)</strong>
+              <small>Programa Urbano RM · Movilidad asistida puerta a puerta sin límite de km</small>
+            </div>
+          </button>
           <button type="button" id="regBtn_valparaiso" class="reg-sq active" onclick="selectInterRegion('Región de Valparaíso')">
             <span class="reg-check" id="regChk_valparaiso">✓</span>
             <div>
@@ -820,14 +827,14 @@ footer a{color:#fff}
                 <label style="font-size:.84rem;font-weight:700;color:var(--ink);margin-bottom:6px;display:block">1. Selección de Programa:</label>
                 <div class="rate-pill-bar" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
                   <div id="pillProg_4" class="rate-pill active" onclick="setInterProgram(4)">
-                    <strong>Programa Interregional Estándar</strong>
-                    <small>Hasta 4 horas de permanencia/asistencia en destino</small>
-                    <div class="rp-val">$250.000</div>
+                    <strong id="pillProg4_title">Programa Interregional Estándar</strong>
+                    <small id="pillProg4_desc">Hasta 4 horas de permanencia/asistencia en destino</small>
+                    <div id="pillProg4_val" class="rp-val">$250.000</div>
                   </div>
                   <div id="pillProg_6" class="rate-pill" onclick="setInterProgram(6)">
-                    <strong>Programa Crónico / Oncológico</strong>
-                    <small>Hasta 6 horas de cobertura continua (ideal quimioterapias, diálisis o cirugías)</small>
-                    <div class="rp-val">$300.000</div>
+                    <strong id="pillProg6_title">Programa Crónico / Oncológico</strong>
+                    <small id="pillProg6_desc">Hasta 6 horas de cobertura continua (ideal quimioterapias, diálisis o cirugías)</small>
+                    <div id="pillProg6_val" class="rp-val">$300.000</div>
                   </div>
                 </div>
               </div>
@@ -1295,7 +1302,7 @@ const SVC_NAMES = {
   '2': '2. Movilidad Asistida',
   '3': '3. Cuidados a Domicilio y Trámites Peatonales',
   '4': '4. Acompañamiento Clínico en Eventos Sociales y Celebraciones',
-  '5': "5. Programas Interregionales de Alta Cobertura Clínica (Valparaíso y O'Higgins)"
+  '5': "5. Programas Especiales Regionales (RM, Valparaíso y O'Higgins)"
 };
 
 // Tarifas horarias exactas según tabla oficial
@@ -1504,26 +1511,46 @@ const iconB = L.divIcon({
 });
 
 function selectInterRegion(regName){
-  if(typeof regName === 'string' && (regName.includes("O'Higgins") || regName.includes("O\'Higgins") || regName.toLowerCase().includes('higgins'))){
+  if(typeof regName === 'string' && regName.toLowerCase().includes('metropolitana')){
+    selectedInterRegion = "Región Metropolitana";
+  } else if(typeof regName === 'string' && (regName.includes("O'Higgins") || regName.includes("O\'Higgins") || regName.toLowerCase().includes('higgins'))){
     selectedInterRegion = "Región de O'Higgins";
   } else {
     selectedInterRegion = "Región de Valparaíso";
   }
+  const isRM = (selectedInterRegion === "Región Metropolitana");
   const isValpo = (selectedInterRegion === "Región de Valparaíso");
+  const isOhig = (selectedInterRegion === "Región de O'Higgins");
+  const btnRM = $('#regBtn_rm');
   const btnValpo = $('#regBtn_valparaiso');
   const btnOhig = $('#regBtn_ohiggins');
+  const chkRM = $('#regChk_rm');
   const chkValpo = $('#regChk_valparaiso');
   const chkOhig = $('#regChk_ohiggins');
+  if(btnRM) btnRM.classList.toggle('active', isRM);
   if(btnValpo) btnValpo.classList.toggle('active', isValpo);
-  if(btnOhig) btnOhig.classList.toggle('active', !isValpo);
+  if(btnOhig) btnOhig.classList.toggle('active', isOhig);
+  if(chkRM) chkRM.textContent = isRM ? '✓' : '';
   if(chkValpo) chkValpo.textContent = isValpo ? '✓' : '';
-  if(chkOhig) chkOhig.textContent = !isValpo ? '✓' : '';
+  if(chkOhig) chkOhig.textContent = isOhig ? '✓' : '';
+
+  if($('#pillProg4_title')){
+    $('#pillProg4_title').textContent = isRM ? 'Programa Urbano RM — 4 Horas' : 'Programa Interregional Estándar';
+    $('#pillProg4_desc').textContent = isRM ? '4 horas de atención clínica en destino (sin límite de km en RM)' : 'Hasta 4 horas de permanencia/asistencia en destino';
+    $('#pillProg4_val').textContent = isRM ? '$85.000' : '$250.000';
+  }
+  if($('#pillProg6_title')){
+    $('#pillProg6_title').textContent = isRM ? 'Programa Urbano RM — 6 Horas' : 'Programa Crónico / Oncológico';
+    $('#pillProg6_desc').textContent = isRM ? '6 horas de atención clínica en destino (sin límite de km en RM)' : 'Hasta 6 horas de cobertura continua (ideal quimioterapias, diálisis o cirugías)';
+    $('#pillProg6_val').textContent = isRM ? '$120.000' : '$300.000';
+  }
 
   const dirVal = $('#dirRegionVal');
   if(dirVal) dirVal.textContent = selectedInterRegion;
   const dirRow = $('#dirRegionRow');
   if(dirRow && ($('#b_svc_type') && $('#b_svc_type').value === '5')) dirRow.style.display = 'flex';
 
+  applyMaxDurationRule();
   recalcAll();
   if(typeof updateSectionsVisibility === 'function') updateSectionsVisibility(); // onPickupTimeChange
 }
@@ -1771,7 +1798,7 @@ function applyModalityVisibility(){
   }
 
   if(mode === '5'){
-    $('#timeSectionSub').textContent = 'Seleccione el programa requerido según las horas de permanencia en destino. En caso de requerir tiempo adicional, cada bloque de 30 minutos tiene un valor de $15.000 ($25.000 por hora).';
+    $('#timeSectionSub').textContent = 'Incluye traslados puerta a puerta ida y vuelta sin límite de km dentro de la región seleccionada (RM, Valparaíso u O\'Higgins), TAG/peajes, TENS permanente, signos vitales y silla de ruedas sin costo. El tiempo contratado (4 o 6 hrs) corre solo desde la llegada al centro médico o lugar de atención hasta su término; excedentes se cobran en tramos de 30 min.';
   } else if(mode === '4'){
     $('#timeSectionSub').textContent = 'Seleccione el plan de cobertura (4 o 6 horas continuas). En Eventos Sociales rigen tarifas planas paquetizadas cerradas para toda la Región Metropolitana, sin recargo nocturno ni por día festivo.';
   } else {
@@ -2778,8 +2805,9 @@ function applyMaxDurationRule(){
   } else if(mode === '5'){
     if(selM34){
       const progH = selectedInterProgram || 4;
+      const isRMProg = (selectedInterRegion === 'Región Metropolitana');
       const noteM = $('#noteMins34');
-      if(progH >= 6){
+      if(!isRMProg && progH >= 6){
         selM34.value = '0';
         selM34.disabled = true;
         selM34.title = 'Por normativas de descanso y seguridad vial interurbana, este servicio opera con cobertura cerrada de 6 horas improrrogable.';
@@ -2913,7 +2941,7 @@ function updateServiceTimeline(idaMin, abordajeMin, stayMin, retornoMin, rawTota
   const mode = ($('#b_svc_type') && $('#b_svc_type').value) || '1';
   const isEventConTraslado = (mode === '4' && selectedEventSubMode === 'con_traslado');
   const isEvent = (mode === '4');
-  const isInterregional = (mode === '5');
+  const isInterregional = (mode === '5' && selectedInterRegion !== 'Región Metropolitana');
   if(mode !== '1' && mode !== '2' && !isEvent && !isInterregional){
     box.style.display = 'none';
     return;
@@ -2926,7 +2954,8 @@ function updateServiceTimeline(idaMin, abordajeMin, stayMin, retornoMin, rawTota
     const curTime = (timeSelect && timeSelect.value) || currentSuggestedHour || '07:30';
     const startMin = tm(curTime);
 
-    const routeIda = (typeof idaMin === 'number' && idaMin > 0) ? idaMin : (lastRouteIdaMin > 0 ? lastRouteIdaMin : 90);
+    const isRMProg = (selectedInterRegion === 'Región Metropolitana');
+    const routeIda = (typeof idaMin === 'number' && idaMin > 0) ? idaMin : (lastRouteIdaMin > 0 ? lastRouteIdaMin : (isRMProg ? 30 : 90));
     const routeRetorno = (typeof retornoMin === 'number' && retornoMin > 0) ? retornoMin : (lastRouteVueltaMin > 0 ? lastRouteVueltaMin : routeIda);
 
     const progH = selectedInterProgram || 4;
@@ -3239,12 +3268,13 @@ function recalcAll(){
       : `Plan Seleccionado: ${planName} — Tarifa Plana Cerrada`;
   } else if(mode === '5'){
     const h = selectedInterProgram || 4;
+    const isRMProg = (selectedInterRegion === 'Región Metropolitana');
     let m = +$('#selMins34').value || 0;
-    if(h >= 6 || h * 60 + m > 360){
+    if(!isRMProg && (h >= 6 || h * 60 + m > 360)){
       m = 0;
     }
-    const basePkgCost = h === 6 ? 300000 : 250000;
-    const progShortName = h === 6 ? 'Programa Crónico / Oncológico' : 'Programa Estándar';
+    const basePkgCost = isRMProg ? (h === 6 ? 120000 : 85000) : (h === 6 ? 300000 : 250000);
+    const progShortName = isRMProg ? `Programa Urbano RM (${h} hrs)` : (h === 6 ? 'Programa Crónico / Oncológico' : 'Programa Estándar');
     const extraHours = Math.floor(m / 60);
     const extraHalf = (m % 60 === 30) ? 1 : 0;
     const extraCost = (extraHours * 25000) + (extraHalf * 15000);
@@ -3665,7 +3695,7 @@ function onFromBlur(){
 // ===== CONFIGURACIÓN Y PARÁMETROS GEOGRÁFICOS DE BÚSQUEDA (TOMTOM / ARCGIS) =====
 function getTomTomSearchParams(){
   const mode = ($('#b_svc_type') && $('#b_svc_type').value) || '1';
-  const isInterregional = (mode === '5');
+  const isInterregional = (mode === '5' && selectedInterRegion !== 'Región Metropolitana');
   const countrySet = 'CL';
   // Bounding box dinámico según la modalidad:
   // - Modalidades 1, 2, 3 o 4 (Cobertura Local / RM): '-71.15,-33.80,-70.35,-33.20'
@@ -3794,8 +3824,13 @@ function validateAddressRegion(item, which){
       return triggerError('La dirección ingresada debe pertenecer a la Región Metropolitana, Región de Valparaíso o Región de O\'Higgins.');
     }
 
+    const isRMTarget = selectedInterRegion === 'Región Metropolitana';
     const isValpoTarget = selectedInterRegion.includes('Valparaíso') || selectedInterRegion.includes('Valparaiso');
-    if(isValpoTarget){
+    if(isRMTarget){
+      if(!isRM){
+        return triggerError('El Programa Urbano RM aplica exclusivamente para direcciones dentro de la Región Metropolitana.');
+      }
+    } else if(isValpoTarget){
       if(!isRM && !isValpo){
         return triggerError('El programa seleccionado corresponde a la Región de Valparaíso. La dirección ingresada pertenece a otra región; por favor seleccione una dirección en Valparaíso o en la RM, o cambie el selector superior.');
       }
@@ -5924,7 +5959,7 @@ function getSemaforoRedWaText(semaforo){
     const isConEvento = (selectedEventSubMode === 'con_traslado');
     svcName = isConEvento ? '4. Acompañamiento Clínico en Eventos Sociales y Celebraciones (Con Movilidad Asistida)' : '4. Acompañamiento Clínico en Eventos Sociales y Celebraciones (Sin desplazamiento)';
   } else if(mode === '5'){
-    svcName = `5. Programas Interregionales de Alta Cobertura Clínica (${selectedInterRegion || "Valparaíso y O'Higgins"})`;
+    svcName = `5. Programas Especiales Regionales (${selectedInterRegion || "RM, Valparaíso y O'Higgins"})`;
   }
 
   const dateStr = ($('#b_date') && $('#b_date').value) || '';
@@ -6034,9 +6069,10 @@ function getSemaforoRedWaText(semaforo){
     }
   } else if(mode === '5'){
     const h = selectedInterProgram || 4;
+    const isRMProg = (selectedInterRegion === 'Región Metropolitana');
     const m = +($('#selMins34') ? $('#selMins34').value : 0) || 0;
-    const baseVal = (h === 6) ? 300000 : 250000;
-    const planName = (h === 6) ? 'Programa Crónico / Oncológico (6 hrs)' : 'Programa Estándar (4 hrs)';
+    const baseVal = isRMProg ? (h === 6 ? 120000 : 85000) : (h === 6 ? 300000 : 250000);
+    const planName = isRMProg ? `Programa Urbano RM (${h} hrs)` : ((h === 6) ? 'Programa Crónico / Oncológico (6 hrs)' : 'Programa Estándar (4 hrs)');
     breakdownLines.push(`• Plan base contratado: ${planName} (${$c(baseVal)})`);
     if(m > 0){
       const extraHours = Math.floor(m / 60);
@@ -6740,7 +6776,7 @@ async function submitBooking(ev){
     return;
   }
 
-  if(mode === '5'){
+  if(mode === '5' && selectedInterRegion !== 'Región Metropolitana'){
     const fromLow = (from || '').toLowerCase();
     const toLow = (to || '').toLowerCase();
     const isValpoProg = selectedInterRegion.includes('Valparaíso') || selectedInterRegion.includes('Valparaiso');
