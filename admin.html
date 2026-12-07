@@ -2461,13 +2461,13 @@ function form(){
         <div style="grid-column:1/-1;margin-bottom:10px">
           <label style="font-size:12px;font-weight:700;color:var(--pri);margin-bottom:6px;display:block">Región del Programa Especial Regional *</label>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">
-            <button type="button" id="admin_reg_rm" class="btn-sub" onclick="selectAdminInterRegion('Región Metropolitana')" style="padding:10px 14px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-weight:700;border-radius:8px;cursor:pointer;text-align:center">
+            <button type="button" id="admin_reg_rm" class="btn-sub" data-region="Región Metropolitana" onclick="selectAdminInterRegion(this.getAttribute('data-region'))" style="padding:10px 14px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-weight:700;border-radius:8px;cursor:pointer;text-align:center">
               Región Metropolitana (RM)
             </button>
-            <button type="button" id="admin_reg_valpo" class="btn-sub" onclick="selectAdminInterRegion('Región de Valparaíso')" style="padding:10px 14px;border:2px solid var(--pri);background:rgba(14,116,144,0.12);color:var(--pri);font-weight:800;border-radius:8px;cursor:pointer;text-align:center">
+            <button type="button" id="admin_reg_valpo" class="btn-sub" data-region="Región de Valparaíso" onclick="selectAdminInterRegion(this.getAttribute('data-region'))" style="padding:10px 14px;border:2px solid var(--pri);background:rgba(14,116,144,0.12);color:var(--pri);font-weight:800;border-radius:8px;cursor:pointer;text-align:center">
               ✓ Región de Valparaíso
             </button>
-            <button type="button" id="admin_reg_ohig" class="btn-sub" onclick="selectAdminInterRegion('Región de O\'Higgins')" style="padding:10px 14px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-weight:700;border-radius:8px;cursor:pointer;text-align:center">
+            <button type="button" id="admin_reg_ohig" class="btn-sub" data-region="Región de O'Higgins" onclick="selectAdminInterRegion(this.getAttribute('data-region'))" style="padding:10px 14px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-weight:700;border-radius:8px;cursor:pointer;text-align:center">
               Región de O'Higgins
             </button>
           </div>
@@ -3175,34 +3175,25 @@ function onAdminModeChange(){
 }
 
 function selectAdminInterRegion(region, forceAddress = true){
-  qState.interRegion = region;
-  const isRM = region.toLowerCase().includes('metropolitana');
-  const isValpo = !isRM && (region.includes('Valparaíso') || region.includes('Valparaiso'));
+  const regLow = String(region || '').toLowerCase();
+  const isRM = regLow.includes('metropolitana');
+  const isValpo = !isRM && (regLow.includes('valparaíso') || regLow.includes('valparaiso'));
   const isOhig = !isRM && !isValpo;
-  const btnRM = $('#admin_reg_rm');
-  const btnValpo = $('#admin_reg_valpo');
-  const btnOhig = $('#admin_reg_ohig');
-  if(btnRM){
-    btnRM.style.borderColor = isRM ? 'var(--pri)' : 'var(--line)';
-    btnRM.style.background = isRM ? 'rgba(14,116,144,0.12)' : 'var(--card)';
-    btnRM.style.color = isRM ? 'var(--pri)' : 'var(--txt)';
-    btnRM.style.fontWeight = isRM ? '800' : '700';
-    btnRM.innerHTML = (isRM ? '✓ ' : '') + 'Región Metropolitana (RM)';
-  }
-  if(btnValpo){
-    btnValpo.style.borderColor = isValpo ? 'var(--pri)' : 'var(--line)';
-    btnValpo.style.background = isValpo ? 'rgba(14,116,144,0.12)' : 'var(--card)';
-    btnValpo.style.color = isValpo ? 'var(--pri)' : 'var(--txt)';
-    btnValpo.style.fontWeight = isValpo ? '800' : '700';
-    btnValpo.innerHTML = (isValpo ? '✓ ' : '') + 'Región de Valparaíso';
-  }
-  if(btnOhig){
-    btnOhig.style.borderColor = isOhig ? 'var(--pri)' : 'var(--line)';
-    btnOhig.style.background = isOhig ? 'rgba(14,116,144,0.12)' : 'var(--card)';
-    btnOhig.style.color = isOhig ? 'var(--pri)' : 'var(--txt)';
-    btnOhig.style.fontWeight = isOhig ? '800' : '700';
-    btnOhig.innerHTML = (isOhig ? '✓ ' : '') + "Región de O'Higgins";
-  }
+  qState.interRegion = isRM ? 'Región Metropolitana' : (isValpo ? 'Región de Valparaíso' : "Región de O'Higgins");
+
+  const applyRegBtnStyle = (btn, active, label) => {
+    if(!btn) return;
+    btn.style.borderWidth = active ? '2px' : '1px';
+    btn.style.borderStyle = 'solid';
+    btn.style.borderColor = active ? 'var(--pri)' : 'var(--line)';
+    btn.style.background = active ? 'rgba(14,116,144,0.12)' : 'var(--card)';
+    btn.style.color = active ? 'var(--pri)' : 'var(--txt)';
+    btn.style.fontWeight = active ? '800' : '700';
+    btn.textContent = (active ? '✓ ' : '') + label;
+  };
+  applyRegBtnStyle($('#admin_reg_rm'), isRM, 'Región Metropolitana (RM)');
+  applyRegBtnStyle($('#admin_reg_valpo'), isValpo, 'Región de Valparaíso');
+  applyRegBtnStyle($('#admin_reg_ohig'), isOhig, "Región de O'Higgins");
 
   const planSel = $('#aq_inter_plan');
   if(planSel && planSel.options.length >= 2){
@@ -3210,26 +3201,55 @@ function selectAdminInterRegion(region, forceAddress = true){
     planSel.options[1].textContent = isRM ? 'Programa Urbano RM (6 hrs) - $125.000' : 'Programa Crónico / Oncológico (hasta 6 hrs) - $300.000';
   }
 
-  const curFrom = ($('#aq_from') && $('#aq_from').value) || '';
-  const needsFromUpdate = forceAddress || !curFrom || (isValpo && curFrom.includes('Rancagua')) || (isOhig && (curFrom.includes('Viña') || curFrom.includes('Valparaíso')));
-
-  if(needsFromUpdate){
-    if(isRM){
-      adminPtFrom = { lat: -33.5110, lon: -70.7524, label: 'Maipú, Región Metropolitana' };
-      if($('#aq_from')) $('#aq_from').value = adminPtFrom.label;
-    } else if(isValpo){
-      adminPtFrom = { lat: -33.0245, lon: -71.5518, label: 'Av. Libertad 450, Viña del Mar' };
-      if($('#aq_from')) $('#aq_from').value = adminPtFrom.label;
-    } else {
-      adminPtFrom = { lat: -34.1708, lon: -70.7444, label: "Av. Libertador Bernardo O'Higgins 520, Rancagua" };
-      if($('#aq_from')) $('#aq_from').value = adminPtFrom.label;
-    }
+  const lblKmNote = $('#lbl_km_note');
+  if(lblKmNote){
+    lblKmNote.textContent = isRM
+      ? 'Kilometraje urbano RM incluido en tarifa plana.'
+      : 'Kilometraje interregional incluido en tarifa plana.';
   }
 
-  const curTo = ($('#aq_to') && $('#aq_to').value) || '';
-  if(!adminPtTo || !curTo || (!curTo.includes('Santiago') && !curTo.includes('Providencia') && !curTo.includes('Independencia') && !curTo.includes('Recoleta'))){
-    adminPtTo = { lat: -33.4178, lon: -70.6524, label: 'Instituto Nacional del Cáncer, Recoleta, Santiago' };
-    if($('#aq_to')) $('#aq_to').value = adminPtTo.label;
+  const inpFrom = $('#aq_from');
+  const inpTo = $('#aq_to');
+  if(inpFrom){
+    inpFrom.placeholder = isRM
+      ? 'Ej: Calle, número y comuna en Región Metropolitana'
+      : (isValpo
+        ? 'Ej: Calle, número y comuna en Región de Valparaíso (o Santiago)'
+        : "Ej: Calle, número y comuna en Región de O'Higgins (o Santiago)");
+  }
+  if(inpTo){
+    inpTo.placeholder = isRM
+      ? 'Ej: Clínica, hospital o dirección de destino en Región Metropolitana'
+      : (isValpo
+        ? 'Ej: Clínica/hospital en Santiago o dirección en Valparaíso'
+        : "Ej: Clínica/hospital en Santiago o dirección en O'Higgins");
+  }
+
+  // Sin pre-llenado automático de direcciones reales; solo limpiar si se cambia de región o si quedó un valor residual anterior
+  const dummyAddrs = [
+    'Maipú, Región Metropolitana',
+    'Av. Libertad 450, Viña del Mar',
+    "Av. Libertador Bernardo O'Higgins 520, Rancagua",
+    'Instituto Nacional del Cáncer, Recoleta, Santiago'
+  ];
+  if(forceAddress){
+    adminPtFrom = null;
+    adminPtTo = null;
+    if(inpFrom) inpFrom.value = '';
+    if(inpTo) inpTo.value = '';
+    qState.from = '';
+    qState.to = '';
+  } else {
+    if(inpFrom && dummyAddrs.includes(inpFrom.value.trim())){
+      inpFrom.value = '';
+      adminPtFrom = null;
+      qState.from = '';
+    }
+    if(inpTo && dummyAddrs.includes(inpTo.value.trim())){
+      inpTo.value = '';
+      adminPtTo = null;
+      qState.to = '';
+    }
   }
 
   if(adminPtFrom && adminPtTo){
