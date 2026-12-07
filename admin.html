@@ -3779,17 +3779,17 @@ function calcAdminQuote(){
     const hourlyRate = rates[jornada] || rates.habil;
     qState.ratePerHour = hourlyRate;
 
-    // Modalidad 1: CIRCUITO COMPLETO de asistencia TENS (Abordaje + Viaje Ida + Box + Retorno)
+    // Modalidad 1: Tiempo horario TENS se cobra EXCLUSIVAMENTE por permanencia en recinto de destino (sin sumar conducción ida/vuelta)
     const idaMin = adminRouteIdaMin > 0 ? adminRouteIdaMin : Math.max(15, Math.round((kmTot / 2) * 1.3));
     const retornoMin = adminRouteVueltaMin > 0 ? adminRouteVueltaMin : idaMin;
     const rawTotalMin = 10 + idaMin + stayMin + retornoMin;
-    const billedMin = Math.min(360, Math.max(60, Math.ceil(rawTotalMin / 30) * 30));
+    const billedMin = stayMin;
     qState.durationMin = rawTotalMin;
 
     kmCost = Math.round((kmTot * PRICE_PER_KM) / 100) * 100;
     timeCost = Math.round((billedMin / 60) * hourlyRate);
 
-    timeLabel = `${(billedMin / 60).toFixed(1)} hrs (${(stayMin / 60).toFixed(1)}h box + ${Math.round(rawTotalMin - stayMin)}m viaje/abordaje)`;
+    timeLabel = `${(billedMin / 60).toFixed(1)} hrs en destino`;
     kmLabel = `${kmTot} km`;
 
     const helperEl = $('#lbl_aq_time_helper');
@@ -5864,8 +5864,31 @@ function calculateFieldLiquidation(s, elapsedMin, parkingAmount, customAbono, de
 
     const contractTimeCost = mode === '3' ? baseContractFare : Math.max(0, baseContractFare - kmCost);
     let contractBilledMin = Math.round((contractTimeCost / (hourlyRate || 12000)) * 60);
+    let pactadaDestMin = pactadaMin;
+
+    if (mode === '1') {
+      let stayMinContract = Number(s.stayMin ?? s.stay_min ?? 0);
+      if (!stayMinContract && s.stayHours) stayMinContract = Math.round(Number(s.stayHours) * 60);
+      if (!stayMinContract && s.obs) {
+        const mStay = s.obs.match(/\[StayMin:\s*(\d+)\]/i);
+        if (mStay) stayMinContract = parseInt(mStay[1], 10);
+      }
+      if (!stayMinContract && contractBilledMin >= minDurationMin) stayMinContract = contractBilledMin;
+
+      if (s.dur && stayMinContract && s.dur > stayMinContract) {
+        travelAndBoardingMin = s.dur - stayMinContract;
+      } else {
+        const idaEst = Math.max(15, Math.round(((kmTot || 20) / 2) * 1.3));
+        travelAndBoardingMin = 10 + (2 * idaEst);
+      }
+      effectivePlaceMin = Math.max(0, rawElapsedMin - travelAndBoardingMin);
+      timeFloorApplied = effectivePlaceMin < minDurationMin;
+      effectiveElapsedMin = Math.max(minDurationMin, effectivePlaceMin);
+      if (stayMinContract) pactadaDestMin = stayMinContract;
+    }
+
     if (!contractBilledMin || contractBilledMin < minDurationMin) {
-      contractBilledMin = Math.max(minDurationMin, Math.ceil(pactadaMin / 30) * 30);
+      contractBilledMin = Math.max(minDurationMin, Math.ceil(pactadaDestMin / 30) * 30);
     }
 
     const currentBilledMin = Math.max(minDurationMin, Math.ceil(effectiveElapsedMin / 30) * 30);
@@ -5890,7 +5913,7 @@ function calculateFieldLiquidation(s, elapsedMin, parkingAmount, customAbono, de
       subtotalReal = baseContractFare;
     } else {
       // RECÁLCULO DINÁMICO HACIA ARRIBA: Superó el tiempo contratado (retraso en terreno)
-      const rawExtra = effectiveElapsedMin > pactadaMin ? (effectiveElapsedMin - pactadaMin) : (currentBilledMin - contractBilledMin);
+      const rawExtra = effectiveElapsedMin > pactadaDestMin ? (effectiveElapsedMin - pactadaDestMin) : (currentBilledMin - contractBilledMin);
       diffMin = Math.max(0, rawExtra);
       extraBlocks = Math.ceil(diffMin / 30);
       extraCost = extraBlocks * extraBlockRate;
@@ -5946,8 +5969,8 @@ function calculateFieldLiquidation(s, elapsedMin, parkingAmount, customAbono, de
     basePackageHours: (mode === '4' || mode === '5') ? basePackageHours : undefined,
     basePackageFare: (mode === '4' || mode === '5') ? basePackageFare : undefined,
     isRMProgram: (mode === '5') ? isRMProgram : false,
-    travelAndBoardingMin: (mode === '4' || mode === '5') ? travelAndBoardingMin : 0,
-    effectivePlaceMin: (mode === '4' || mode === '5') ? effectivePlaceMin : rawElapsedMin,
+    travelAndBoardingMin: (mode === '1' || mode === '4' || mode === '5') ? travelAndBoardingMin : 0,
+    effectivePlaceMin: (mode === '1' || mode === '4' || mode === '5') ? effectivePlaceMin : rawElapsedMin,
     jornada,
     hourlyRate,
     extraBlockRate,
@@ -6120,7 +6143,7 @@ function onFieldCheckoutRecalc(){
   currentCheckoutCalc = calc;
 
   const badgeTimeFloor = calc.timeFloorApplied ? `<span style="background:#e0f2fe;color:#0369a1;font-size:10.5px;padding:2px 6px;border-radius:4px;margin-left:4px;font-weight:700">Mínimo T&C</span>` : '';
-  const placeMinText = (calc.mode === '4' || calc.mode === '5')
+  const placeMinText = (calc.mode === '1' || calc.mode === '4' || calc.mode === '5')
     ? `${calc.effectivePlaceMin}m en lugar${calc.travelAndBoardingMin > 0 ? ` · ${calc.travelAndBoardingMin}m ruta` : ''}`
     : `${calc.rawElapsedMin}m en lugar`;
   if($('#adm_co_lbl_tiempo')) $('#adm_co_lbl_tiempo').innerHTML = `${(calc.billedMin / 60).toFixed(1)} hrs facturadas (${placeMinText}) ${badgeTimeFloor}`;
@@ -6653,7 +6676,7 @@ function ejecutarFinalizacionYDescargaPdfAdmin(customOpts){
       // MODALIDADES 1, 2, 3:
       itemsHtml += `
         <tr>
-          <td style="padding:6px 10px;border:1px solid #cbd5e1;box-sizing:border-box">${mode === '3' ? 'Asistencia Clínica a Domicilio' : 'Asistencia Clínica TENS (Tiempo Base y Adicional)'}</td>
+          <td style="padding:6px 10px;border:1px solid #cbd5e1;box-sizing:border-box">${mode === '3' ? 'Asistencia Clínica a Domicilio' : (mode === '1' ? 'Acompañamiento Clínico en Recinto' : 'Asistencia Clínica TENS (Tiempo Base y Adicional)')}</td>
           <td style="padding:6px 10px;border:1px solid #cbd5e1;box-sizing:border-box">${calc.horasBase.toFixed(1).replace('.', ',')} hrs base × ${$c(calc.hourlyRate)}/hr (${jornadaTexto})</td>
           <td style="padding:6px 12px;border:1px solid #cbd5e1;text-align:right;box-sizing:border-box;white-space:nowrap">${$c(calc.tiempoBaseCost)}</td>
         </tr>
@@ -6661,7 +6684,7 @@ function ejecutarFinalizacionYDescargaPdfAdmin(customOpts){
       if(!isSinTraslado && (calc.kmCost > 0 || mode === '1' || mode === '2')){
         itemsHtml += `
           <tr>
-            <td style="padding:6px 10px;border:1px solid #cbd5e1;box-sizing:border-box">Desplazamiento Clínico en Ruta (Kilometraje)</td>
+            <td style="padding:6px 10px;border:1px solid #cbd5e1;box-sizing:border-box">Desplazamiento Clínico en Ruta</td>
             <td style="padding:6px 10px;border:1px solid #cbd5e1;box-sizing:border-box">${calc.kmTot.toFixed(1).replace('.', ',')} km ida/vuelta × $1.000/km${calc.floorApplied ? ` (Piso Mínimo Comunal ${calc.ringName}: ${$c(calc.ringFloor)})` : ''}</td>
             <td style="padding:6px 12px;border:1px solid #cbd5e1;text-align:right;box-sizing:border-box;white-space:nowrap">${$c(calc.kmCost)}</td>
           </tr>

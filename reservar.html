@@ -1913,7 +1913,7 @@ function applyModalityVisibility(){
     }
     if(mode === '1'){
       $('#timeSectionTitle').textContent = '⏱️ Permanencia en Destino y Duración del Servicio Completo';
-      $('#timeSectionSub').textContent = 'Indique cuánto tiempo estima permanecer en el lugar de atención o trámite. El sistema calculará automáticamente la duración total del viaje continuo sumando los traslados y el abordaje clínico.';
+      $('#timeSectionSub').textContent = 'Indique cuánto tiempo estima permanecer en el recinto de destino. El cobro por hora TENS corre exclusivamente durante la permanencia en destino (desde la llegada hasta el término de la atención), sin sumar los minutos de traslado ida/vuelta.';
       if($('#lblStayDestino')) $('#lblStayDestino').textContent = '¿Cuánto estimas que durará tu atención, trámite o actividad en el lugar? *';
       if($('#tlBadge')) $('#tlBadge').textContent = 'Ida + Asistencia + Retorno';
     } else {
@@ -3195,11 +3195,12 @@ function recalcAll(){
     const abordajeMin = 10;
     const retornoMin = isRoundTrip ? (lastRouteIdaMin > 0 ? lastRouteIdaMin : 30) : 0;
     const rawTotalMin = abordajeMin + idaMin + stayMin + retornoMin;
-    const billedMin = Math.min(360, Math.max(60, Math.ceil(rawTotalMin / 30) * 30));
+    const billedMin = stayMin; // Exclusivamente permanencia en recinto de destino (mín. 60 min + bloques de 30 min)
     const h = Math.floor(billedMin / 60);
     const extraHalfBlocks = (billedMin % 60 === 30) ? 1 : 0;
     timeCost = (h * r.hour) + (extraHalfBlocks * r.half);
-    durationText = `${h} h${extraHalfBlocks ? ' y 30 min' : ''} (${$c(r.hour)}/h${extraHalfBlocks ? ` + ${$c(r.half)} bloque 30m` : ''})`;
+    const stayHoursText = extraHalfBlocks ? `${h > 0 ? `${h} h 30 min` : '30 min'}` : (h === 1 ? '1 hr' : `${h} hrs`);
+    durationText = `${stayHoursText} a ${$c(r.hour)}/h`;
 
     updateServiceTimeline(idaMin, abordajeMin, stayMin, retornoMin, rawTotalMin, billedMin);
   } else if(mode === '2'){
@@ -3318,7 +3319,7 @@ function recalcAll(){
     $('#sumBoxTitle').textContent = titleLabel;
 
     $('#sumTimeLabel').textContent = mode === '1'
-      ? `Honorarios por Tiempo de Asistencia TENS (${durationText})`
+      ? `Tiempo de acompañamiento en destino (${durationText})`
       : `Tiempo de Resguardo y Espera Clínica TENS (${durationText})`;
 
     const fmtKm = lastTotalKm.toFixed(1).replace('.', ',') + ' km';
@@ -6041,7 +6042,7 @@ function getSemaforoRedWaText(semaforo){
     const stayHoursStr = (stayHoursNum % 1 === 0) ? `${stayHoursNum} hrs` : `${stayHoursNum.toString().replace('.', ',')} hrs`;
     const timeCostStr = $c(lastTimeCost || 0);
     breakdownLines.push(`• Kilometraje (${kmStr} km ida/vuelta): ${kmCostStr}`);
-    breakdownLines.push(`• Tiempo de asistencia/espera (${stayHoursStr}): ${timeCostStr}`);
+    breakdownLines.push(`• Tiempo de acompañamiento en destino (${stayHoursStr}): ${timeCostStr}`);
 
     const rawSum = (kmNum || 0) + (lastTimeCost || 0);
     if(detectedRing && detectedRing.minFare && rawSum < detectedRing.minFare){
@@ -7236,8 +7237,8 @@ async function submitBooking(ev){
     time_cost: bookingTimeCost,
     stayMin: (mode === '2' || mode === '1') ? (+$('#selStayDestino') ? +$('#selStayDestino').value : 60) : (mode === '5' ? ((selectedInterProgram || 4) * 60 + (((+$('#selMins34') && +$('#selMins34').value) || 0))) : undefined),
     stayHours: (mode === '2' || mode === '1') ? ((+$('#selStayDestino') ? +$('#selStayDestino').value : 60) / 60) : (mode === '5' ? ((selectedInterProgram || 4) + (((+$('#selMins34') && +$('#selMins34').value) || 0) / 60)) : undefined),
-    horas_base: (mode === '2') ? ((+$('#selStayDestino') ? +$('#selStayDestino').value : 60) / 60) : (mode === '5' ? ((selectedInterProgram || 4) + (((+$('#selMins34') && +$('#selMins34').value) || 0) / 60)) : (dur / 60)),
-    durHours: (mode === '2') ? ((+$('#selStayDestino') ? +$('#selStayDestino').value : 60) / 60) : (dur / 60),
+    horas_base: (mode === '1' || mode === '2') ? ((+$('#selStayDestino') ? +$('#selStayDestino').value : 60) / 60) : (mode === '5' ? ((selectedInterProgram || 4) + (((+$('#selMins34') && +$('#selMins34').value) || 0) / 60)) : (dur / 60)),
+    durHours: (mode === '1' || mode === '2') ? ((+$('#selStayDestino') ? +$('#selStayDestino').value : 60) / 60) : (dur / 60),
     eventSubtype: (mode === '4') ? (selectedEventSubMode || 'sin_traslado') : undefined,
     subtipo: (mode === '4') ? (selectedEventSubMode || 'sin_traslado') : undefined,
     interPlan: (mode === '5') ? ((selectedInterProgram === 6) ? 'cronico' : 'estandar') : undefined,
@@ -7343,7 +7344,7 @@ async function submitBooking(ev){
     (isMiddayCase ? `• ⚠️ Atención: Horario especial sujeto a confirmación de factibilidad.\n` : '') +
     `• Dirección: ${from}${depto ? ` (${depto})` : ''}\n` +
     (showDest ? `• Destino / Recinto: ${to}\n` : '') +
-    (showMap && (mode === '1' || mode === '2') ? `• Recorrido: ${modeLabel} (${fmtTotalKm} = ${$c(lastKmCost)})\n` : '') +
+    (showMap && (mode === '1' || mode === '2') ? `${mode === '1' ? `• Tiempo de acompañamiento en destino: ${fmtHoursClean(+$('#selStayDestino').value || 60)}\n` : ''}• Recorrido: ${modeLabel} (${fmtTotalKm} = ${$c(lastKmCost)})\n` : '') +
     (showMap && mode === '4' && selectedEventSubMode === 'con_traslado' ? `• Recorrido: Ida y Vuelta puerta a puerta (traslado incluido en tarifa plana)\n` : '') +
     `• Valor Total Real: ${$c(lastFinalTotal)}\n` +
     `• Abono 50% para Reservar: ${$c(lastAbono50)}\n` +

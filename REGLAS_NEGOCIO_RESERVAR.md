@@ -35,9 +35,9 @@ Opera bajo una arquitectura reactiva que calcula en tiempo real:
 
 El sistema clasifica sus prestaciones en **5 modalidades independientes**:
 
-### 2.1. Modalidad 1: Servicio Integral (Asistencia + Traslado)
-* **Descripción:** Traslado vehicular con acompañamiento TENS continuo durante todo el proceso (embarque en domicilio, viaje, permanencia en box médico/trámite y retorno al domicilio).
-* **Parámetros de Cobro:** Tarifa por Kilómetro recorrido (ida + vuelta) + Tarifa por Tiempo total del servicio.
+### 2.1. Modalidad 1: Servicio Integral (Acompañamiento + Movilidad Asistida)
+* **Descripción:** Traslado vehicular puerta a puerta con acompañamiento TENS continuo durante todo el proceso (embarque en domicilio, viaje, permanencia en box médico/trámite y retorno al domicilio).
+* **Parámetros de Cobro:** Tarifa por Kilómetro recorrido (ida + vuelta, \$1.000/km) + Tarifa por Tiempo de acompañamiento clínico **exclusivamente durante la permanencia en el recinto de destino** (desde la llegada al centro médico o lugar de atención hasta el término de la gestión; base mínima 1 hr + fracciones de 30 min, sin sumar los minutos de conducción de ida y vuelta).
 * **Mínimo por Anillo Comunal:** Aplica piso tarifario según el Anillo de la dirección de origen (Anillos 1, 2 o 3).
 * **Restricción de Turno:** Exclusivo para turnos diurnos (Mañana y Tarde). El Turno Noche está inhabilitado para traslados vehiculares.
 
