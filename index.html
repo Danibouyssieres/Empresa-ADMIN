@@ -215,6 +215,12 @@ nav a:not(.btn):hover{color:var(--sage)}
 @media(max-width:720px){.plans{grid-template-columns:1fr}}
 .plans > li{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:6px;position:relative}
 .plans > li.featured{background:rgba(255,255,255,.13);border:1.5px solid #8fe0c0;box-shadow:0 6px 18px rgba(0,0,0,.16)}
+.plans > li.plan-rm-wide{grid-column:1 / -1}
+.rm-price-split{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px;padding-top:10px;border-top:1px solid rgba(255,255,255,.14)}
+@media(max-width:560px){.rm-price-split{grid-template-columns:1fr}}
+.rm-price-box{background:rgba(255,255,255,.07);border:1px solid rgba(143,224,192,.35);border-radius:10px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rm-price-box span{font-size:.93rem;color:#e0efec;font-weight:600}
+.rm-price-box strong{font-family:Georgia,serif;font-size:1.4rem;color:#8fe0c0;white-space:nowrap}
 .plans .p-badge{align-self:flex-start;background:#8fe0c0;color:#0A363F;font-size:.76rem;font-weight:800;letter-spacing:.3px;padding:2px 10px;border-radius:999px;margin-bottom:2px}
 .plans .pn{font-family:Georgia,serif;font-size:1.15rem;font-weight:700;color:#fff}
 .plans .pd{font-size:.92rem;color:#8fe0c0;font-weight:600;margin-bottom:2px}
@@ -359,25 +365,18 @@ footer .wrap{display:grid;gap:8px}
     <h3>Programas Especiales Regionales (RM, Valparaíso y O'Higgins)</h3>
     <p style="font-size:.95rem">Paquetes de valor cerrado con traslados puerta a puerta ida y vuelta sin límite de kilometraje dentro de la región seleccionada (RM, Valparaíso u O'Higgins), TAG/peajes incluidos, acompañamiento clínico TENS permanente, control preventivo de signos vitales y silla de ruedas sin costo. <b>El tiempo contratado (4 o 6 horas) comienza a correr exclusivamente desde la llegada al centro médico o lugar de atención hasta el término de la misma</b> (los tiempos de viaje ida y regreso no descuentan horas del bloque clínico).</p>
     <ul class="plans">
-      <li>
-        <span class="pn">Programa Urbano RM — 4 Horas</span>
-        <span class="pd">4 horas de atención clínica en destino (Región Metropolitana)</span>
+      <li class="featured plan-rm-wide">
+        <span class="pn">Programa Urbano Región Metropolitana (RM)</span>
+        <span class="pd">Cobertura clínica cerrada dentro de toda la Región Metropolitana</span>
         <ul class="p-feats">
-          <li><span class="chk">✓</span><span>Traslados puerta a puerta sin límite de km en RM</span></li>
-          <li><span class="chk">✓</span><span>TAG incluidos, TENS permanente y silla de ruedas</span></li>
-          <li><span class="chk">✓</span><span>El bloque de 4 hrs corre solo en destino</span></li>
+          <li><span class="chk">✓</span><span>Traslados puerta a puerta ida y vuelta sin límite de km en RM</span></li>
+          <li><span class="chk">✓</span><span>TAG incluidos, acompañamiento TENS permanente y silla de ruedas</span></li>
+          <li><span class="chk">✓</span><span>El bloque horario contratado corre exclusivamente en destino</span></li>
         </ul>
-        <span class="pp">$95.000</span>
-      </li>
-      <li>
-        <span class="pn">Programa Urbano RM — 6 Horas</span>
-        <span class="pd">6 horas de atención clínica en destino (Región Metropolitana)</span>
-        <ul class="p-feats">
-          <li><span class="chk">✓</span><span>Traslados puerta a puerta sin límite de km en RM</span></li>
-          <li><span class="chk">✓</span><span>TAG incluidos, TENS permanente y silla de ruedas</span></li>
-          <li><span class="chk">✓</span><span>El bloque de 6 hrs corre solo en destino</span></li>
-        </ul>
-        <span class="pp">$125.000</span>
+        <div class="rm-price-split">
+          <div class="rm-price-box"><span>Plan Base (4 Horas)</span><strong>$95.000</strong></div>
+          <div class="rm-price-box"><span>Plan Extendido (6 Horas)</span><strong>$125.000</strong></div>
+        </div>
       </li>
       <li>
         <span class="pn">Programa Interregional Estándar (4 Horas)</span>
