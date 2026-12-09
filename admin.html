@@ -692,9 +692,9 @@ const INTER_EXTRAS = {
 
 
 const RINGS_DATA = [
-  { id: 1, name: 'Anillo 1 (Maipú y alrededores)', minFare: 18000, comunas: ['Cerrillos', 'Lo Espejo', 'Lo Prado', 'Maipú', 'Padre Hurtado', 'Pedro Aguirre Cerda', 'Quinta Normal'] },
-  { id: 2, name: 'Anillo 2 (Santiago Centro, Sur y Poniente)', minFare: 35000, comunas: ['Calera de Tango', 'Cerro Navia', 'Conchalí', 'El Bosque', 'Estación Central', 'Huechuraba', 'Independencia', 'La Cisterna', 'La Florida', 'La Granja', 'La Pintana', 'Macul', 'Ñuñoa', 'Peñaflor', 'Peñalolén', 'Providencia', 'Pudahuel', 'Quilicura', 'Recoleta', 'Renca', 'San Bernardo', 'San Joaquín', 'San Miguel', 'San Ramón', 'Talagante', 'Santiago Centro'] },
-  { id: 3, name: 'Anillo 3 (Sector Oriente y extremos)', minFare: 50000, comunas: ['Alhué', 'Buin', 'Colina', 'Curacaví', 'El Monte', 'Isla de Maipo', 'La Reina', 'Lampa', 'Las Condes', 'Lo Barnechea', 'María Pinto', 'Melipilla', 'Paine', 'Pirque', 'Puente Alto', 'San José de Maipo', 'San Pedro', 'Tiltil', 'Vitacura'] }
+  { id: 1, name: 'Anillo 1 (Maipú y alrededores)', minFare: 18000, comunas: ['Cerrillos', 'Maipú', 'Padre Hurtado'] },
+  { id: 2, name: 'Anillo 2 (Santiago Centro, Sur y Poniente)', minFare: 35000, comunas: ['Calera de Tango', 'Cerro Navia', 'El Bosque', 'Estación Central', 'Independencia', 'La Cisterna', 'La Florida', 'La Granja', 'La Pintana', 'Lo Espejo', 'Lo Prado', 'Macul', 'Pedro Aguirre Cerda', 'Pudahuel', 'Quinta Normal', 'Renca', 'San Bernardo', 'San Joaquín', 'San Miguel', 'San Ramón', 'Santiago Centro'] },
+  { id: 3, name: 'Anillo 3 (Sector Oriente y perímetro urbano)', minFare: 50000, comunas: ['Conchalí', 'Huechuraba', 'La Reina', 'Las Condes', 'Lo Barnechea', 'Ñuñoa', 'Peñaflor', 'Peñalolén', 'Providencia', 'Puente Alto', 'Quilicura', 'Recoleta', 'Vitacura'] }
 ];
 
 const MEDICAL_PLACES = [
@@ -3469,6 +3469,33 @@ function pickAdminSug(type, idx){
   if(!item || !inp) return;
 
   inp.value = item.fullLabel || item.title;
+  const mode = ($('#aq_mode') && $('#aq_mode').value) || '1';
+  const rawAddrCheck = norm(item.rawFull || item.fullLabel || item.title || '');
+  const isCovered37Admin = (() => {
+    for(const ring of RINGS_DATA){
+      for(const com of ring.comunas){
+        const nCom = norm(com);
+        if(com === 'Santiago Centro'){
+          if(/\bsantiago centro\b/i.test(rawAddrCheck)) return true;
+        } else if(new RegExp('\\b' + nCom + '\\b', 'i').test(rawAddrCheck)){
+          return true;
+        }
+      }
+    }
+    return false;
+  })();
+
+  if(mode !== '5' || (qState.interRegion || '').toLowerCase().includes('metropolitana')){
+    const badge = $('#aq_ring_badge');
+    if(!isCovered37Admin){
+      if(badge){
+        badge.style.display = 'block';
+        badge.style.color = '#dc2626';
+        badge.textContent = '⚠️ Esta comuna está fuera de nuestro radio de cobertura urbana estándar. Escríbenos por WhatsApp (+56 9 2999 0095) para consultar factibilidad.';
+      }
+    }
+  }
+
   if(type === 'from'){
     adminPtFrom = { lat: item.lat, lon: item.lon, label: inp.value };
     const det = detectRingFromText(item.rawFull || item.fullLabel || item.title, item.lat, item.lon);
@@ -3476,8 +3503,7 @@ function pickAdminSug(type, idx){
       qState.ring = det.ring;
       qState.comuna = det.comuna;
     }
-    updateAdminRingBadge();
-    const mode = ($('#aq_mode') && $('#aq_mode').value) || '1';
+    if(isCovered37Admin) updateAdminRingBadge();
     if(mode === '3'){
       updateStayHoursSelector('3', qState.ring.id);
     }
@@ -3485,7 +3511,6 @@ function pickAdminSug(type, idx){
     adminPtTo = { lat: item.lat, lon: item.lon, label: inp.value };
   }
 
-  const mode = ($('#aq_mode') && $('#aq_mode').value) || '1';
   if(mode === '1' || mode === '2' || mode === '5' || (mode === '4' && qState.eventSubtype === 'con_traslado')){
     computeAdminRoute();
   } else {

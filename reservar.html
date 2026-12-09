@@ -1398,19 +1398,19 @@ const RINGS_DATA = [
     id: 1,
     name: 'Anillo 1 (Maipú y alrededores)',
     minFare: 18000,
-    comunas: ['Cerrillos', 'Lo Espejo', 'Lo Prado', 'Maipú', 'Padre Hurtado', 'Pedro Aguirre Cerda', 'Quinta Normal']
+    comunas: ['Cerrillos', 'Maipú', 'Padre Hurtado']
   },
   {
     id: 2,
     name: 'Anillo 2 (Santiago Centro, Sur y Poniente)',
     minFare: 35000,
-    comunas: ['Calera de Tango', 'Cerro Navia', 'Conchalí', 'El Bosque', 'Estación Central', 'Huechuraba', 'Independencia', 'La Cisterna', 'La Florida', 'La Granja', 'La Pintana', 'Macul', 'Ñuñoa', 'Peñaflor', 'Peñalolén', 'Providencia', 'Pudahuel', 'Quilicura', 'Recoleta', 'Renca', 'San Bernardo', 'San Joaquín', 'San Miguel', 'San Ramón', 'Talagante', 'Santiago Centro']
+    comunas: ['Calera de Tango', 'Cerro Navia', 'El Bosque', 'Estación Central', 'Independencia', 'La Cisterna', 'La Florida', 'La Granja', 'La Pintana', 'Lo Espejo', 'Lo Prado', 'Macul', 'Pedro Aguirre Cerda', 'Pudahuel', 'Quinta Normal', 'Renca', 'San Bernardo', 'San Joaquín', 'San Miguel', 'San Ramón', 'Santiago Centro']
   },
   {
     id: 3,
-    name: 'Anillo 3 (Sector Oriente y extremos)',
+    name: 'Anillo 3 (Sector Oriente y perímetro urbano)',
     minFare: 50000,
-    comunas: ['Alhué', 'Buin', 'Colina', 'Curacaví', 'El Monte', 'Isla de Maipo', 'La Reina', 'Lampa', 'Las Condes', 'Lo Barnechea', 'María Pinto', 'Melipilla', 'Paine', 'Pirque', 'Puente Alto', 'San José de Maipo', 'San Pedro', 'Tiltil', 'Vitacura']
+    comunas: ['Conchalí', 'Huechuraba', 'La Reina', 'Las Condes', 'Lo Barnechea', 'Ñuñoa', 'Peñaflor', 'Peñalolén', 'Providencia', 'Puente Alto', 'Quilicura', 'Recoleta', 'Vitacura']
   }
 ];
 
@@ -3765,18 +3765,30 @@ function validateAddressRegion(item, which){
   const subDivLow = subDiv.toLowerCase();
   const muniDivLow = muniDiv.toLowerCase();
 
-  // Helper de detección de Región Metropolitana
+  // Helper de detección de Región Metropolitana y cobertura urbana estándar (37 comunas)
+  const muniText = norm([addr.municipality, addr.municipalitySubdivision, item.comuna].filter(Boolean).join(' '));
+  let isCovered37 = false;
+  const checkStr = muniText || norm(fullRaw);
+  for(const ring of RINGS_DATA){
+    for(const com of ring.comunas){
+      const nCom = norm(com);
+      if(com === 'Santiago Centro'){
+        if(/\bsantiago centro\b/i.test(checkStr) || (muniText && /\bsantiago\b/i.test(muniText))){ isCovered37 = true; break; }
+      } else if(new RegExp(`\\b${nCom}\\b`, 'i').test(checkStr)){
+        isCovered37 = true; break;
+      }
+    }
+    if(isCovered37) break;
+  }
+
   const isRM = (
     subDivLow.includes('metropolitana') ||
     subDivLow.includes('santiago') ||
     subDivLow.includes('cordillera') ||
     subDivLow.includes('maipo') ||
-    subDivLow.includes('talagante') ||
-    subDivLow.includes('melipilla') ||
-    subDivLow.includes('chacabuco') ||
     fullRaw.includes('región metropolitana') ||
     fullRaw.includes('region metropolitana') ||
-    Boolean(detectRingFromText(fullRaw, null, null))
+    isCovered37
   ) && !subDivLow.includes('valparaíso') && !subDivLow.includes('valparaiso') && !subDivLow.includes("o'higgins") && !subDivLow.includes('ohiggins');
 
   // Helper de detección de Valparaíso
@@ -3817,22 +3829,23 @@ function validateAddressRegion(item, which){
                      fullRaw.includes('machalí') ||
                      fullRaw.includes('machali');
 
+  const outOfRangeMsg = 'Esta comuna está fuera de nuestro radio de cobertura urbana estándar. Escríbenos por WhatsApp (+56 9 2999 0095) para consultar factibilidad.';
   if(mode === '1' || mode === '2' || mode === '3' || mode === '4'){
-    // Para Modalidades 1, 2, 3 y 4 (Cobertura Local / RM):
-    if(!isRM){
-      return triggerError('La dirección ingresada se encuentra fuera de nuestra zona de cobertura urbana (Región Metropolitana).');
+    // Para Modalidades 1, 2, 3 y 4 (Cobertura Urbana RM en 37 comunas):
+    if(!isRM || !isCovered37){
+      return triggerError(outOfRangeMsg);
     }
   } else if(mode === '5'){
-    // Para Programas Interregionales (Bidireccionalidad RM, Valparaíso y O'Higgins):
+    // Para Programas Especiales Regionales (RM 37 comunas, Valparaíso y O'Higgins):
     if(!isRM && !isValpo && !isOHiggins){
-      return triggerError('La dirección ingresada debe pertenecer a la Región Metropolitana, Región de Valparaíso o Región de O\'Higgins.');
+      return triggerError(outOfRangeMsg);
     }
 
     const isRMTarget = selectedInterRegion === 'Región Metropolitana';
     const isValpoTarget = selectedInterRegion.includes('Valparaíso') || selectedInterRegion.includes('Valparaiso');
     if(isRMTarget){
-      if(!isRM){
-        return triggerError('El Programa Urbano RM aplica exclusivamente para direcciones dentro de la Región Metropolitana.');
+      if(!isRM || !isCovered37){
+        return triggerError(outOfRangeMsg);
       }
     } else if(isValpoTarget){
       if(!isRM && !isValpo){
