@@ -1,0 +1,15 @@
+{
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "movilidadysaludasistida.cl"
+        }
+      ],
+      "destination": "https://www.movilidadysaludasistida.cl/$1",
+      "permanent": true
+    }
+  ]
+}
