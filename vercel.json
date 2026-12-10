@@ -10,6 +10,34 @@
       ],
       "destination": "https://www.movilidadysaludasistida.cl/$1",
       "permanent": true
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "empresamovilidad.vercel.app"
+        }
+      ],
+      "destination": "https://www.movilidadysaludasistida.cl/$1",
+      "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "empresamovilidad.vercel.app"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
     }
   ]
 }
