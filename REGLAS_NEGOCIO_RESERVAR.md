@@ -118,8 +118,8 @@ Para las modalidades con base territorial local (Modalidades 1, 2 y 3), el siste
 | Anillo | Nombre Territorial | Comunas Incluidas | Tarifa Mínima Piso (Mod 1 y 2) | Horas Mínimas (Mod 3) |
 | :--- | :--- | :--- | :---: | :---: |
 | **Anillo 1** | Maipú y alrededores | Cerrillos, Maipú, Padre Hurtado. | **\$18.000** | 2 horas |
-| **Anillo 2** | Santiago Centro, Sur y Poniente | Calera de Tango, Cerro Navia, El Bosque, Estación Central, Independencia, La Cisterna, La Florida, La Granja, La Pintana, Lo Espejo, Lo Prado, Macul, Pedro Aguirre Cerda, Pudahuel, Quinta Normal, Renca, San Bernardo, San Joaquín, San Miguel, San Ramón, Santiago Centro. | **\$35.000** | 3 horas |
-| **Anillo 3** | Sector Oriente y perímetro urbano | Conchalí, Huechuraba, La Reina, Las Condes, Lo Barnechea, Ñuñoa, Peñaflor, Peñalolén, Providencia, Puente Alto, Quilicura, Recoleta, Vitacura. | **\$50.000** | 4 horas |
+| **Anillo 2** | Santiago Centro, Sur y Poniente | Calera de Tango, Cerro Navia, El Bosque, Estación Central, La Cisterna, La Granja, La Pintana, Lo Espejo, Lo Prado, Pedro Aguirre Cerda, Pudahuel, Quinta Normal, San Bernardo, San Joaquín, San Miguel, San Ramón, Santiago Centro. | **\$35.000** | 3 horas |
+| **Anillo 3** | Sector Oriente y perímetro urbano | Conchalí, Huechuraba, Independencia, La Florida, La Reina, Las Condes, Lo Barnechea, Macul, Ñuñoa, Peñaflor, Peñalolén, Providencia, Puente Alto, Quilicura, Recoleta, Renca, Vitacura. | **\$50.000** | 4 horas |
 
 > **Regla de Piso:** Si en la Modalidad 1 o 2 la suma de `Kilómetros + Tiempo` resulta inferior a la tarifa mínima del anillo detectado, el sistema eleva automáticamente el cobro final a dicho valor mínimo.
 
