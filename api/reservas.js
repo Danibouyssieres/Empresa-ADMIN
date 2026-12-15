@@ -20,10 +20,31 @@ function formatClp(n) {
 const MODALIDADES_NOMBRES = {
   '1': '1. Servicio Integral (Acompañamiento + Movilidad Asistida)',
   '2': '2. Movilidad Asistida',
-  '3': '3. Cuidados a Domicilio',
-  '4': '4. Acompañamiento en Eventos Sociales',
-  '5': '5. Programa Interregional'
+  '3': '3. Cuidados a Domicilio y Trámites Peatonales',
+  '4': '4. Acompañamiento Clínico en Eventos Sociales y Celebraciones',
+  '4.1': '4.1 Asistencia en Eventos (Sin desplazamiento vehicular)',
+  '4.2': '4.2 Pack Integral Eventos (Con movilidad asistida)',
+  '5': "5. Programas Especiales Regionales (RM, Valparaíso y O'Higgins)"
 };
+
+function getModalidadNombre(r) {
+  const obsStr = String(r.obs || '');
+  let key = String(r.svc_type || r.svcType || r.modalidad || r.mode || '').trim();
+  const mObs = obsStr.match(/\[Modalidad:\s*([1-5](?:\.[12])?)\]/i) || obsStr.match(/\[Modalidad\s*([1-5])/i);
+  if ((!key || key === '1') && mObs) {
+    key = mObs[1];
+  }
+  const baseKey = key.replace(/^([1-5]).*$/, '$1');
+  if (baseKey === '4') {
+    if (key === '4.2' || r.eventSubtype === 'con_traslado' || r.subtipo === 'con_traslado' || /\[Subtipo:\s*con_traslado\]/i.test(obsStr) || /\[Modalidad:\s*4\.2\]/i.test(obsStr) || /pack\s*integral|con\s*movilidad/i.test(obsStr)) {
+      return MODALIDADES_NOMBRES['4.2'];
+    }
+    if (key === '4.1' || r.eventSubtype === 'sin_traslado' || r.subtipo === 'sin_traslado' || /\[Subtipo:\s*sin_traslado\]/i.test(obsStr) || /\[Modalidad:\s*4\.1\]/i.test(obsStr)) {
+      return MODALIDADES_NOMBRES['4.1'];
+    }
+  }
+  return MODALIDADES_NOMBRES[key] || MODALIDADES_NOMBRES[baseKey] || (`Modalidad ${key || '1'}`);
+}
 
 // Notificación automática a Telegram (Grupo Operativo)
 async function sendTelegramAlert(r, env = {}) {
@@ -32,7 +53,7 @@ async function sendTelegramAlert(r, env = {}) {
 
   if (!token || !chatId) return;
 
-  const modNombre = MODALIDADES_NOMBRES[String(r.svc_type || r.mode)] || (`Modalidad ${r.svc_type || r.mode}`);
+  const modNombre = getModalidadNombre(r);
   const origenFull = String(r.from_addr || r.from || 'Domicilio Origen').trim() + 
     (r.depto && !String(r.from_addr || r.from || '').includes(r.depto) ? ` (${r.depto})` : '');
   
@@ -112,7 +133,7 @@ async function sendEmailAlert(r, env = {}) {
     return { ok: false, error: 'RESEND_API_KEY missing' };
   }
 
-  const modNombre = MODALIDADES_NOMBRES[String(r.svc_type || r.mode)] || (`Modalidad ${r.svc_type || r.mode}`);
+  const modNombre = getModalidadNombre(r);
   const origenFull = String(r.from_addr || r.from || 'Domicilio Origen').trim() + 
     (r.depto && !String(r.from_addr || r.from || '').includes(r.depto) ? ` (${r.depto})` : '');
 
@@ -331,7 +352,15 @@ export default async function handler(req) {
       const coordPhone = String(body.contacto || body.ph || body.coord_phone || body.coordPhone || body.patPhone || body.pat_phone || '').trim();
       const fromAddr = String(body.origen || body.from || body.from_addr || body.direccion_domicilio || body.recinto_direccion || '').trim();
       const toAddr = String(body.destino || body.to || body.to_addr || body.recinto_direccion || body.destino_interregional || '').trim();
-      const mode = String(body.modalidad || body.svcType || body.svc_type || '1').trim();
+      const rawMode = String(body.modalidad ?? body.svcType ?? body.svc_type ?? body.mode ?? '1').trim();
+      const modeMatch = rawMode.match(/^([1-5])(?:\.([12]))?/);
+      const mode = modeMatch ? modeMatch[1] : '1';
+      const isEventConMov = (mode === '4') && (
+        (modeMatch && modeMatch[2] === '2') ||
+        body.eventSubtype === 'con_traslado' ||
+        body.subtipo === 'con_traslado' ||
+        /con\s*movilidad|con\s*traslado|pack\s*integral/i.test(String(body.pack_seleccionado || body.dx || ''))
+      );
       const turno = String(body.turno || body.block || 'manana').trim();
       const fare = Number(body.total || body.fare || 0);
       const abono = Number(body.abono_requerido || body.abono || Math.round(fare * 0.5));
@@ -535,7 +564,13 @@ export default async function handler(req) {
 
       // Parámetros adaptativos por modalidad
       const ruta = String(body.ruta || '').trim();
-      const km = Number(body.km || 0);
+      const km = Number(body.km ?? body.kmTotal ?? body.km_total ?? 0);
+      const kmCost = Number(body.kmCost ?? body.km_cost ?? 0);
+      const timeCost = Number(body.timeCost ?? body.time_cost ?? 0);
+      const stayMin = Number(body.stayMin ?? body.stay_min ?? 0);
+      const eventPack = String(body.eventPack || body.pack || '').trim();
+      const interRegion = String(body.interRegion || body.destino_interregional || body.programa_interregional || '').trim();
+      const interPlan = String(body.interPlan || '').trim();
       const horaCita = String(body.hora_cita || body.appTime || '').trim();
       const horaRecogida = String(body.hora_recogida || body.time || body.hora || '10:00').trim();
       const horaInicioAtencion = String(body.hora_inicio_atencion || body.time || '').trim();
@@ -547,13 +582,24 @@ export default async function handler(req) {
 
       let metaObs = '';
       if (mode === '1' || mode === '2') {
-        metaObs = `[Modalidad ${mode}: Ruta ${ruta || fromAddr + ' ↔ ' + toAddr} | ${km} km | Cita: ${horaCita || 'N/A'} | Recogida: ${horaRecogida}]`;
+        metaObs = `[Modalidad: ${mode}] · [Km: ${km}]` +
+          (kmCost > 0 ? ` · [KmCost: ${kmCost}]` : '') +
+          (timeCost > 0 ? ` · [TimeCost: ${timeCost}]` : '') +
+          (stayMin > 0 ? ` · [StayMin: ${stayMin}]` : '') +
+          ` · [Modalidad ${mode}: Ruta ${ruta || fromAddr + ' ↔ ' + toAddr} | ${km} km | Cita: ${horaCita || 'N/A'} | Inicio: ${horaRecogida}]`;
       } else if (mode === '3') {
-        metaObs = `[Modalidad 3 (Cuidados Domicilio): ${body.direccion_domicilio || fromAddr} | Inicio: ${horaInicioAtencion || '10:00'} | Duración: ${duracion || '2 hrs'}]`;
+        metaObs = `[Modalidad: 3] · [Modalidad 3 (Cuidados Domicilio): ${body.direccion_domicilio || fromAddr} | Inicio: ${horaInicioAtencion || '10:00'} | Duración: ${duracion || '2 hrs'}]`;
       } else if (mode === '4') {
-        metaObs = `[Modalidad 4 (Eventos): Recinto ${recintoDir} | Pack: ${packSel || 'Plan Base'} | Inicio: ${horaInicioAtencion || '10:00'}]`;
+        const sub4Code = isEventConMov ? '4.2' : '4.1';
+        metaObs = `[Modalidad: ${sub4Code}] · [Subtipo: ${isEventConMov ? 'con_traslado' : 'sin_traslado'}]` +
+          (eventPack ? ` · [EventPack: ${eventPack}]` : '') +
+          ` · [Modalidad 4 (Eventos): Recinto ${recintoDir} | Pack: ${packSel || 'Plan Base'} | Inicio: ${horaInicioAtencion || '10:00'}]`;
       } else if (mode === '5') {
-        metaObs = `[Modalidad 5 (Interregional): Destino ${destinoInter} | Salida: ${salidaMat}]`;
+        metaObs = `[Modalidad: 5]` +
+          (interRegion ? ` · [Region: ${interRegion}]` : '') +
+          (interPlan ? ` · [InterPlan: ${interPlan}]` : '') +
+          (stayMin > 0 ? ` · [StayMin: ${stayMin}]` : '') +
+          ` · [Modalidad 5 (Programa Regional): Destino ${destinoInter} | Salida: ${salidaMat}]`;
       }
 
       const combinedObs = [
@@ -738,6 +784,8 @@ export default async function handler(req) {
       // Guardar también en almacén Edge en memoria
       const finalRecord = {
         ...(savedRecord || newReserva),
+        svc_type: mode,
+        obs: (savedRecord && savedRecord.obs && String(savedRecord.obs).includes('[Modalidad:')) ? savedRecord.obs : combinedObs,
         folio: folio,
         st: targetStatus,
         expires_at: expiresAt

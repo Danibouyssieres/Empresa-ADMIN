@@ -1671,12 +1671,12 @@ async function syncCentralizedBlocksAdmin(){
             let detectedMode = r.svc_type || r.svcType || r.modalidad || r.mode;
             const obsStr = r.obs || '';
             if (!detectedMode || detectedMode === '1') {
-              const mMod = obsStr.match(/\[Modalidad:\s*([1-5])\]/i) || obsStr.match(/(?:Modalidad|Mod)\s*([1-5])/i);
+              const mMod = obsStr.match(/\[Modalidad:\s*([1-5])(?:\.[12])?\]/i) || obsStr.match(/(?:Modalidad|Mod)\s*([1-5])/i);
               if (mMod) detectedMode = mMod[1];
-              else if (/espera|traslado\s+exclusivo/i.test(obsStr)) detectedMode = '2';
+              else if (/movilidad\s+asistida\b(?!.*integral)|espera|traslado\s+exclusivo/i.test(obsStr)) detectedMode = '2';
               else if (/cuidados?\s+a?\s*domicilio/i.test(obsStr)) detectedMode = '3';
               else if (/evento/i.test(obsStr)) detectedMode = '4';
-              else if (/interregional/i.test(obsStr)) detectedMode = '5';
+              else if (/interregional|programas?\s+especiales?\s+regionales/i.test(obsStr)) detectedMode = '5';
             }
             detectedMode = String(detectedMode || '1').replace(/^([1-5]).*$/, '$1');
 
@@ -6329,18 +6329,21 @@ function abrirModalFinalizarAtencionAdmin(svcId, options){
   }
   currentClosingSvcId = s.id;
 
-  if(!s.endedAt){
-    s.endedAt = new Date().toISOString();
-    s.endActualTime = new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false });
-  }
-
   const startMin = s.start || 540;
   const durMin = s.dur || 120;
   const endPactadoMin = (startMin + durMin) % 1440;
   const endPactadoStr = fm(endPactadoMin);
 
+  const todayLocal = (typeof TODAY !== 'undefined' && TODAY) ? TODAY : new Date().toLocaleDateString('sv-SE');
+  const isSameDayAsService = !s.date || (s.date === todayLocal);
+
+  if(!s.endedAt && isSameDayAsService){
+    s.endedAt = new Date().toISOString();
+    s.endActualTime = new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false });
+  }
+
   const startStr = s.startActualTime || fm(startMin);
-  const endStr = (options && options.horaCierre) || s.endActualTime || endPactadoStr;
+  const endStr = (options && options.horaCierre) || (isSameDayAsService ? s.endActualTime : '') || endPactadoStr;
 
   if($('#adm_horaInicioReal')) $('#adm_horaInicioReal').value = startStr;
   if($('#adm_horaCierreReal')) $('#adm_horaCierreReal').value = endStr;

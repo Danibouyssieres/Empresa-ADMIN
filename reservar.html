@@ -7033,12 +7033,25 @@ async function submitBooking(ev){
           ? ((isConEvento) ? 'Pack Base (4 hrs continuas en el recinto + Movilidad asistida ida/vuelta)' : 'Plan Base (4 hrs continuas en recinto)')
           : (mode === '5' ? (lastInterBreakdown || 'Programa Estándar') : `${fmtHoursClean(dur)} efectivas`));
 
+    const bookingKmPre = (mode === '1' || mode === '2' || mode === '5') && (typeof lastTotalKm === 'number' && !isNaN(lastTotalKm)) ? Number(lastTotalKm.toFixed(1)) : 0;
+    const bookingKmCostPre = (mode === '1' || mode === '2') && (typeof lastKmCost === 'number' && !isNaN(lastKmCost)) ? lastKmCost : 0;
+    const bookingTimeCostPre = (typeof lastTimeCost !== 'undefined' && lastTimeCost > 0)
+      ? lastTimeCost
+      : (mode === '4' || mode === '5' ? lastFinalTotal : Math.max(0, lastFinalTotal - bookingKmCostPre));
+    const stayMinPre = (mode === '1' || mode === '2')
+      ? ((+$('#selStayDestino') && +$('#selStayDestino').value) || 60)
+      : (mode === '5' ? ((selectedInterProgram || 4) * 60 + ((+$('#selMins34') && +$('#selMins34').value) || 0)) : dur);
+
     // Payload adaptativo por modalidad
     let adaptivePayload = {};
     if(mode === '1' || mode === '2'){
       adaptivePayload = {
         ruta: `${from} ↔ ${to} (${modeLabel})`,
-        km: Number(lastTotalKm.toFixed(1)),
+        km: bookingKmPre,
+        kmTotal: bookingKmPre,
+        kmCost: bookingKmCostPre,
+        timeCost: bookingTimeCostPre,
+        stayMin: stayMinPre,
         hora_cita: appTimeVal,
         hora_recogida: timeStr
       };
@@ -7046,20 +7059,31 @@ async function submitBooking(ev){
       adaptivePayload = {
         direccion_domicilio: from + (depto ? ` (${depto})` : ''),
         hora_inicio_atencion: timeStr,
-        duracion: fmtHoursClean(dur)
+        duracion: fmtHoursClean(dur),
+        timeCost: bookingTimeCostPre,
+        stayMin: dur
       };
     } else if(mode === '4'){
       adaptivePayload = {
         recinto_direccion: (isConEvento ? `${from} → ${to}` : from) + (depto ? ` (${depto})` : ''),
         pack_seleccionado: currentDurationText,
-        hora_inicio: timeStr
+        hora_inicio: timeStr,
+        eventSubtype: selectedEventSubMode || 'sin_traslado',
+        subtipo: selectedEventSubMode || 'sin_traslado',
+        eventPack: (isPackTotalEvent || ((+$('#selHrs34') && +$('#selHrs34').value) >= 6)) ? 'total' : 'base',
+        stayMin: ((+$('#selHrs34') && +$('#selHrs34').value) || 4) * 60 + ((+$('#selMins34') && +$('#selMins34').value) || 0)
       };
     } else if(mode === '5'){
       adaptivePayload = {
         destino_interregional: selectedInterRegion || 'Interregional',
         programa_interregional: selectedInterRegion || 'Interregional',
+        interRegion: selectedInterRegion || 'Región de Valparaíso',
+        interPlan: (selectedInterProgram === 6) ? 'cronico' : 'estandar',
+        selectedInterProgram: selectedInterProgram || 4,
+        stayMin: stayMinPre,
         salida_matutina: timeStr,
-        km: Number(lastTotalKm.toFixed(1)),
+        km: bookingKmPre,
+        kmTotal: bookingKmPre,
         ruta: `${from} ↔ ${to}`
       };
     }
