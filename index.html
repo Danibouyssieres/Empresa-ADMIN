@@ -135,6 +135,8 @@ nav a:not(.btn):hover{color:var(--sage)}
 .grid{display:grid;gap:18px;grid-template-columns:repeat(2,1fr)}
 @media(max-width:720px){.grid{grid-template-columns:1fr}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px;display:flex;flex-direction:column}
+.grid .card{overflow:hidden}
+.card-img{width:calc(100% + 48px);max-width:none;margin:-24px -24px 18px;height:215px;object-fit:cover;object-position:center 30%;border-radius:var(--r) var(--r) 0 0;display:block;border-bottom:1px solid var(--line)}
 .card .tag{align-self:flex-start;display:inline-block;background:var(--mist);color:var(--teal);font-size:.85rem;font-weight:700;padding:3px 12px;border-radius:999px;margin-bottom:10px}
 .svc-list{list-style:none;padding:0;margin:6px 0 12px;display:grid;gap:7px;font-size:.96rem}
 .svc-list li{display:flex;align-items:flex-start;gap:8px;line-height:1.45}
@@ -306,47 +308,56 @@ footer .wrap{display:grid;gap:8px}
   <p class="lead">Cada persona y cada situación son distintas. Por eso ofrecemos 5 modalidades de servicio adaptadas a su nivel de autonomía, con acompañamiento clínico y movilidad asistida programada.</p>
   <div class="grid">
     <article class="card">
+      <img src="Foto%20Portada%20Empresa.jpg" alt="Profesional TENS asistiendo a un adulto mayor al abordar el vehículo en su domicilio" class="card-img">
       <h3>Servicio Integral (Acompañamiento + Movilidad Asistida)</h3>
       <ul class="svc-list">
-        <li><span class="chk">✓</span><span>Control preventivo de signos vitales, apoyo ergonómico en domicilio y embarque seguro.</span></li>
-        <li><span class="chk">✓</span><span>Acompañamiento clínico continuo al interior del recinto (admisión, sala de espera, box, supermercados, farmacias y otros).</span></li>
+        <li><span class="chk">✓</span><span>Control preventivo de signos vitales y apoyo en movilidad desde el domicilio.</span></li>
+        <li><span class="chk">✓</span><span>Acompañamiento clínico continuo al interior del recinto (admisión, sala de espera, box, exámenes y farmacia).</span></li>
+        <li><span class="chk">✓</span><span>Asistencia ergonómica y resguardo en desplazamientos (con traslado asistido complementario según requerimiento del paciente).</span></li>
         <li><span class="chk">✓</span><span>Toma de apuntes de indicaciones médicas y entrega de reporte ordenado a la familia.</span></li>
-        <li><span class="chk">✓</span><span><b>Cobro horario transparente:</b> el tiempo TENS corre exclusivamente desde la llegada al recinto hasta el término de la atención (base mín. 1 hr + fracciones de 30 min), sin sumar tiempos de traslado vehicular al bloque horario.</span></li>
+        <li><span class="chk">✓</span><span><b>Bloque horario transparente:</b> El tiempo TENS corre exclusivamente desde el inicio de la atención hasta el término de la misma, sin sumar tiempos de desplazamiento al bloque horario.</span></li>
       </ul>
-      <p class="for"><b>Ideal para:</b> Personas con movilidad reducida que requieren acompañamiento clínico dentro y fuera del recinto.</p>
+      <p class="for"><b>Ideal para:</b> Personas con movilidad reducida que requieren acompañamiento clínico directo y continuo dentro y fuera del hogar.</p>
       <a class="btn sm ghost svc-cta" href="reservar.html?svc=1#secModalidad">Cotizar esta modalidad</a>
     </article>
     <article class="card">
+      <img src="28d1a46c.jpg" alt="Profesional TENS acompañando a un adulto mayor con andador hacia un centro médico" class="card-img">
       <h3>Movilidad Asistida</h3>
       <ul class="svc-list">
-        <li><span class="chk">✓</span><span>Control preventivo de signos vitales y apoyo seguro al salir del domicilio y embarcar.</span></li>
-        <li><span class="chk">✓</span><span>Permanencia activa del profesional en el exterior durante su consulta o trámite.</span></li>
-        <li><span class="chk">✓</span><span>Asistencia ergonómica de desembarque y retorno protegido al hogar (sin ingreso al recinto).</span></li>
+        <li><span class="chk">✓</span><span>Control preventivo de signos vitales y apoyo seguro en movilidad desde el domicilio.</span></li>
+        <li><span class="chk">✓</span><span>Asistencia ergonómica para abordar y descender de forma segura.</span></li>
+        <li><span class="chk">✓</span><span>Desplazamiento asistido hasta el centro de salud, consulta o trámite.</span></li>
+        <li><span class="chk">✓</span><span>Resguardo y apoyo hasta la llegada al recinto de salud (sin permanencia al interior) y posterior retorno al hogar si se requiere.</span></li>
+        <li><span class="chk">✓</span><span>Facilita la autonomía del paciente en el trayecto, apoyando el uso de ayudas técnicas (andador, burrito o bastón).</span></li>
       </ul>
-      <p class="for"><b>Ideal para:</b> Usuarios autovalentes dentro del recinto que requieren resguardo en el desplazamiento para llegar al recinto.</p>
+      <p class="for"><b>Ideal para:</b> Usuarios autovalentes o con movilidad reducida que requieren apoyo en el desplazamiento para llegar a su atención.</p>
       <a class="btn sm ghost svc-cta" href="reservar.html?svc=2#secModalidad">Cotizar esta modalidad</a>
     </article>
     <article class="card">
-      <h3>Cuidados a Domicilio y Trámites Peatonales</h3>
+      <img src="5eef359a.jpg" alt="Profesional TENS realizando control de presión arterial a una adulta mayor en su domicilio" class="card-img">
+      <h3>Cuidados a Domicilio y Trámites</h3>
       <ul class="svc-list">
+        <li><span class="chk">✓</span><span>Control de signos vitales, administración de medicamentos según receta médica y registro clínico.</span></li>
         <li><span class="chk">✓</span><span>Aseo y confort, cambios de posición y transferencias seguras.</span></li>
-        <li><span class="chk">✓</span><span>Supervisión de medicación oral según receta y alimentación asistida.</span></li>
-        <li><span class="chk">✓</span><span>Estimulación activa, conversación y paseos peatonales cercanos.</span></li>
-        <li><span class="chk">✓</span><span>Pisos de contratación continua según comuna: Anillo 1 (2 hrs), Anillo 2 (3 hrs) y Anillo 3 (4 hrs). Cobertura máxima de hasta 6 hrs continuas.</span></li>
+        <li><span class="chk">✓</span><span>Alimentación asistida, hidratación y apoyo en actividades de la vida diaria.</span></li>
+        <li><span class="chk">✓</span><span>Estimulación activa, acompañamiento y compañía en el hogar.</span></li>
+        <li><span class="chk">✓</span><span>Apoyo clínico en gestiones, retiro de medicamentos o trámites fuera del domicilio.</span></li>
+        <li><span class="chk">✓</span><span>Cobertura personalizada según zona de atención (Anillo 1, 2 y 3).</span></li>
       </ul>
-      <p class="for"><b>Ideal para:</b> Familias que necesitan apoyo clínico profesional para el cuidado diario o descanso del cuidador principal.</p>
+      <p class="for"><b>Ideal para:</b> Familias que necesitan apoyo clínico profesional en el domicilio, respiro del cuidador principal o acompañamiento en trámites.</p>
       <a class="btn sm ghost svc-cta" href="reservar.html?svc=3#secModalidad">Cotizar esta modalidad</a>
     </article>
     <article class="card">
-      <h3>Acompañamiento Clínico en Eventos Sociales y Celebraciones</h3>
+      <img src="72472c5a.jpg" alt="Profesional TENS asistiendo a una adulta mayor en silla de ruedas durante una celebración familiar" class="card-img">
+      <h3>Acompañamiento Clínico en Eventos</h3>
       <ul class="svc-list">
-        <li><span class="chk">✓</span><span>Asistencia continua en matrimonios, aniversarios y galas.</span></li>
-        <li><span class="chk">✓</span><span>Confort, movilidad en silla o andador y supervisión de fármacos orales.</span></li>
-        <li><span class="chk">✓</span><span>Pack Asistencia en Recinto (4 hrs $65.000 / 6 hrs $95.000).</span></li>
-        <li><span class="chk">✓</span><span>Pack Integral con Movilidad Asistida incluida (4 hrs $95.000 / 6 hrs $125.000).</span></li>
-        <li><span class="chk">✓</span><span>Tiempo adicional en recinto: $7.500 por cada fracción de 30 min / $15.000 por hora (tope máx. 2 horas extras).</span></li>
+        <li><span class="chk">✓</span><span>Asistencia continua en matrimonios, aniversarios, cumpleaños y celebraciones familiares.</span></li>
+        <li><span class="chk">✓</span><span>Resguardo, movilidad asistida (silla de ruedas, andador o bastón) y supervisión constante de salud.</span></li>
+        <li><span class="chk">✓</span><span>Administración de medicación programada durante la jornada social.</span></li>
+        <li><span class="chk">✓</span><span>Opción de asistencia exclusiva en el evento o servicio integral que incluye desplazamiento asistido ida y vuelta.</span></li>
+        <li><span class="chk">✓</span><span>Cobertura por bloques de horas según requerimiento, con flexibilidad horaria y resguardo profesional.</span></li>
       </ul>
-      <p class="for"><b>Ideal para:</b> Incluir a personas mayores o con dependencia en celebraciones familiares con total tranquilidad y asistencia clínica.</p>
+      <p class="for"><b>Ideal para:</b> Adultos mayores o personas con dependencia que desean asistir a eventos familiares con total tranquilidad y asistencia TENS.</p>
       <a class="btn sm ghost svc-cta" href="reservar.html?svc=4#secModalidad">Cotizar esta modalidad</a>
     </article>
   </div>
