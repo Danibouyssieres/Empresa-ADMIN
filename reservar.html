@@ -469,7 +469,7 @@ footer a{color:#fff}
       <div class="full-modality-bar" style="margin-bottom:18px">
         <label for="b_svc_type">Modalidad de Servicio Principal *</label>
         <select id="b_svc_type" required onchange="onServiceTypeChange(); if(typeof window.actualizarTarifaSegunAgenda==='function') window.actualizarTarifaSegunAgenda();">
-          <option value="1">1. Servicio Integral (Acompañamiento + Movilidad Asistida)</option>
+          <option value="1">1. Servicio Integral (Asistencia + Movilidad)</option>
           <option value="2">2. Movilidad Asistida</option>
           <option value="3">3. Cuidados a Domicilio y Trámites Peatonales</option>
           <option value="4">4. Acompañamiento Clínico en Eventos Sociales y Celebraciones</option>
@@ -481,7 +481,7 @@ footer a{color:#fff}
       </div>
 
       <p style="font-size:.9rem;color:var(--mute);margin-bottom:12px">
-        Para garantizar puntualidad clínica, sin retrasos acumulados ni sobrecarga, operamos con un tope de <b>2 bloques diarios por unidad</b>. Reservas con <b>mínimo 24 horas de anticipación</b> y hasta <b>30 días corridos</b> hacia adelante.
+        Para garantizar puntualidad clínica, sin retrasos acumulados ni sobrecarga, operamos con un tope de <b>2 bloques diarios por profesional</b>. Reservas con <b>mínimo 24 horas de anticipación</b> y hasta <b>30 días corridos</b> hacia adelante.
       </p>
 
       <input id="b_date" type="hidden" required>
@@ -515,7 +515,7 @@ footer a{color:#fff}
         <div class="blocks-panel">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
             <label style="margin:0;color:var(--teal);font-size:.95rem">Fecha seleccionada: <strong id="lblSelectedDateHuman">—</strong></label>
-            <span id="lblCapBadge" style="font-size:.78rem;background:var(--mist);color:var(--teal);padding:3px 10px;border-radius:999px;font-weight:700">Capacidad activa: 1 unidad</span>
+            <span id="lblCapBadge" style="font-size:.78rem;background:var(--mist);color:var(--teal);padding:3px 10px;border-radius:999px;font-weight:700">Capacidad activa: 1 profesional</span>
           </div>
 
           <!-- CONTENEDOR DEDICADO: JORNADA EXCLUSIVA DE EVENTOS (MODALIDAD 4) -->
@@ -558,7 +558,7 @@ footer a{color:#fff}
               <span class="block-btn-title">🌙 Turno Noche (22:00 a 04:00 hrs)</span>
               <span id="badgeBlock_noche" class="block-badge occ">No disponible</span>
             </div>
-            <div class="block-btn-reason" id="reasonBlock_noche">🔒 No disponible para movilidad asistida vehicular (habilitado solo para Cuidados a Domicilio y Eventos).</div>
+            <div class="block-btn-reason" id="reasonBlock_noche">🔒 No disponible para desplazamiento asistido (habilitado solo para Cuidados a Domicilio y Eventos).</div>
           </button>
         </div>
       </div>
@@ -5289,7 +5289,7 @@ function updateSlots(keepCurrentTime = true){
   const mode = $('#b_svc_type').value;
   const isInter = mode === '5';
 
-  $('#lblCapBadge').textContent = `Capacidad activa: ${capacidadSimultanea} ${capacidadSimultanea === 1 ? 'unidad' : 'unidades'}`;
+  $('#lblCapBadge').textContent = `Capacidad activa: ${capacidadSimultanea} ${capacidadSimultanea === 1 ? 'profesional' : 'profesionales'}`;
 
   let dateStr = $('#b_date').value;
   if(!dateStr){
@@ -5474,7 +5474,7 @@ function updateSlots(keepCurrentTime = true){
         badgeN.className = 'block-badge occ';
         badgeN.textContent = 'No disponible';
         reasonN.style.display = 'block';
-        reasonN.textContent = '🔒 No disponible para movilidad asistida vehicular (habilitado solo para Cuidados a Domicilio y Eventos).';
+        reasonN.textContent = '🔒 No disponible para desplazamiento asistido (habilitado solo para Cuidados a Domicilio y Eventos).';
       } else {
         // Modalidades 3 y 4 (Cuidados a Domicilio y Eventos Sociales): Habilitar Turno Noche según capacidad
         btnN.classList.remove('shift-manual-blocked');
