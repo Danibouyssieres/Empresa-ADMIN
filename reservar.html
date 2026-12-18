@@ -937,7 +937,7 @@ footer a{color:#fff}
           </div>
         </div>
         <div id="tlDesgloseDetalle" style="font-size:.83rem;color:var(--mute);line-height:1.5;border-top:1px dashed var(--line);padding-top:10px">
-          Fórmula del servicio: 10 min abordaje TENS + 30 min viaje ida + 60 min en destino + 30 min viaje retorno = 130 min continuos estimados → 2 h y 30 min efectivos a liquidar y reservar (bloques de 30 min).
+          Fórmula del servicio: 10 min abordaje + 30 min viaje ida + 60 min en destino + 30 min viaje retorno = 130 min continuos estimados → 2 h y 30 min efectivos a liquidar y reservar (bloques de 30 min).
         </div>
       </div>
 
@@ -3091,8 +3091,8 @@ function updateServiceTimeline(idaMin, abordajeMin, stayMin, retornoMin, rawTota
       : `Tiempo operativo total (Solo ida): 10 min abordaje (asistencia inicial) + ${idaMin} min viaje ida + ${stayMin} min espera en destino = <b>${rawTotalMin} min</b> | Espera en destino a liquidar: <b>${waitHoursText}</b>.`;
   } else {
     formulaDesc = isRoundTrip
-      ? `Fórmula del servicio: ${abordajeMin} min abordaje TENS + ${idaMin} min viaje ida + ${stayMin} min en destino + ${retornoMin} min viaje retorno = <b>${rawTotalMin} min</b> continuos estimados → <b>${fmtHoursClean(billedMin)}</b> efectivos a liquidar y reservar (bloques de 30 min).`
-      : `Fórmula del servicio (Solo ida): ${abordajeMin} min abordaje TENS + ${idaMin} min viaje ida + ${stayMin} min en destino = <b>${rawTotalMin} min</b> continuos estimados → <b>${fmtHoursClean(billedMin)}</b> efectivos a liquidar y reservar (bloques de 30 min).`;
+      ? `Fórmula del servicio: ${abordajeMin} min abordaje + ${idaMin} min viaje ida + ${stayMin} min en destino + ${retornoMin} min viaje retorno = <b>${rawTotalMin} min</b> continuos estimados → <b>${fmtHoursClean(billedMin)}</b> efectivos a liquidar y reservar (bloques de 30 min).`
+      : `Fórmula del servicio (Solo ida): ${abordajeMin} min abordaje + ${idaMin} min viaje ida + ${stayMin} min en destino = <b>${rawTotalMin} min</b> continuos estimados → <b>${fmtHoursClean(billedMin)}</b> efectivos a liquidar y reservar (bloques de 30 min).`;
   }
 
   if($('#tlDesgloseDetalle')) $('#tlDesgloseDetalle').innerHTML = formulaDesc;
