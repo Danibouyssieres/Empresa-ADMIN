@@ -581,17 +581,17 @@ footer a{color:#fff}
           <div id="pillJornada_habil" class="rate-pill active">
             <strong>Hábil (Lun a Vie - 06:00 a 20:00)</strong>
             <small>Jornada diurna de lunes a viernes</small>
-            <div class="rp-val" id="lblRateHabil">$12.000/h ($1.000/km)</div>
+            <div class="rp-val" id="lblRateHabil">$12.000/h</div>
           </div>
           <div id="pillJornada_tarde" class="rate-pill">
             <strong>Fin de Semana (Sáb y Dom · 06:00 a 20:00)</strong>
             <small id="subJornadaTarde">Sábados, domingos y festivos estándar</small>
-            <div class="rp-val" id="lblRateTarde">$15.000/h ($1.000/km)</div>
+            <div class="rp-val" id="lblRateTarde">$15.000/h</div>
           </div>
           <div id="pillJornada_nocturno" class="rate-pill">
             <strong id="titleJornadaNocturno">Día Festivo (06:00 a 20:00)</strong>
             <small id="subJornadaNocturno">Feriados oficiales irrenunciables y cobertura nocturna</small>
-            <div class="rp-val" id="lblRateNocturno">$18.000/h ($1.000/km)</div>
+            <div class="rp-val" id="lblRateNocturno">$18.000/h</div>
           </div>
         </div>
       </div>
@@ -687,11 +687,11 @@ footer a{color:#fff}
           <div id="kmCalcControls">
             <!-- RESULTADO DE KILÓMETROS -->
             <div id="resultPanel" class="result-box" style="display:none">
-              <div class="result-km"><span id="lblResultTitle">Distancia total Ida y Vuelta:</span> <b id="outKm">0 km</b> <span id="outTime" style="font-size:.86rem"></span></div>
+              <div class="result-km"><span id="lblResultTitle">Desplazamiento asistido (ida y vuelta)</span> <b id="outKm" style="display:none">0 km</b> <span id="outTime" style="display:none;font-size:.86rem"></span></div>
               <div class="result-price" id="outPrice">$0</div>
-              <div class="result-sub">Desplazamiento clínico en ruta: <b>$1.000 por cada kilómetro</b></div>
+              <div class="result-sub">Valor cerrado calculado según ruta</div>
 
-              <ul class="breakdown">
+              <ul class="breakdown" style="display:none">
                 <li><span>Distancia de Ida (A → B):</span> <b id="bdOneWay">0 km</b></li>
                 <li id="rowReturn"><span>Distancia de Regreso (B → A):</span> <b id="bdReturn">0 km</b></li>
                 <li><span>Circuito asistido:</span> <b id="bdMode">Ida y Vuelta (A → B → A)</b></li>
@@ -948,14 +948,14 @@ footer a{color:#fff}
            ========================================================================= -->
       <!-- CAJA DE SUMA KM + TIEMPO (HABILITADA EN MODALIDAD 1 Y 2) -->
       <div id="sumKmTimeSection" class="grand-total-box">
-        <h3 id="sumBoxTitle" style="margin-bottom:6px">💰 Resumen Total de la Atención (Honorarios TENS + Desplazamiento)</h3>
+        <h3 id="sumBoxTitle" style="margin-bottom:6px">💰 Resumen Total (Honorarios por asistencia + Desplazamiento)</h3>
         <div class="gt-grid">
           <div>
             <ul class="breakdown" style="border-top:0;padding-top:0;margin-top:0">
-              <li><span>1. <span id="sumTimeLabel">Honorarios por Tiempo de Asistencia TENS</span>:</span> <b id="sumTimeVal">$12.000</b></li>
-              <li><span>2. Desplazamiento operativo en ruta (<span id="sumKmText">0 km</span>):</span> <b id="sumKmVal">$0</b></li>
+              <li><span>1. <span id="sumTimeLabel">Honorarios por asistencia</span>:</span> <b id="sumTimeVal">$12.000</b></li>
+              <li><span>2. Desplazamiento asistido (ida y vuelta)<span id="sumKmText" style="display:none">0 km</span>:</span> <b id="sumKmVal">$0</b></li>
               <li style="border-top:1px solid var(--line);padding-top:6px;margin-top:4px">
-                <span>Suma directa (KM + Tiempo):</span> <b id="sumRawTotal">$12.000</b>
+                <span>Subtotal calculado:</span> <b id="sumRawTotal">$12.000</b>
               </li>
               <li id="sumRingFloorRow">
                 <span>Tarifa mínima según su Anillo Comunal:</span> <b id="sumRingFloorVal">Seleccione dirección A</b>
@@ -971,7 +971,7 @@ footer a{color:#fff}
           <div class="abono-highlight">
             <small>Abono 50% para Reservar</small>
             <div class="ab-val" id="sumAbono50">$6.000</div>
-            <span>Bloquea la agenda del profesional TENS y el móvil operativo en exclusiva para usted</span>
+            <span>Bloquea la jornada y el profesional exclusivamente para usted</span>
           </div>
         </div>
       </div>
@@ -996,7 +996,7 @@ footer a{color:#fff}
           <div class="abono-highlight">
             <small>Abono 50% para Reservar</small>
             <div class="ab-val" id="dirAbono50">$12.000</div>
-            <span>Bloquea la agenda del profesional TENS y el móvil operativo en exclusiva para usted</span>
+            <span>Bloquea la jornada y el profesional exclusivamente para usted</span>
           </div>
         </div>
       </div>
@@ -1787,13 +1787,13 @@ function applyModalityVisibility(){
   const lblNocturno = $('#lblRateNocturno');
   if(lblHabil && lblTarde && lblNocturno){
     if(mode === '2'){
-      lblHabil.textContent = '$8.000/h ($1.000/km)';
-      lblTarde.textContent = '$10.000/h ($1.000/km)';
-      lblNocturno.textContent = '$12.000/h ($1.000/km)';
+      lblHabil.textContent = '$8.000/h';
+      lblTarde.textContent = '$10.000/h';
+      lblNocturno.textContent = '$12.000/h';
     } else if(mode === '1'){
-      lblHabil.textContent = '$12.000/h ($1.000/km)';
-      lblTarde.textContent = '$15.000/h ($1.000/km)';
-      lblNocturno.textContent = '$18.000/h ($1.000/km)';
+      lblHabil.textContent = '$12.000/h';
+      lblTarde.textContent = '$15.000/h';
+      lblNocturno.textContent = '$18.000/h';
     } else {
       lblHabil.textContent = '$12.000/h';
       lblTarde.textContent = '$15.000/h';
@@ -3158,13 +3158,13 @@ function recalcAll(){
   const lblNocturno = $('#lblRateNocturno');
   if(lblHabil && lblTarde && lblNocturno){
     if(mode === '2'){
-      lblHabil.textContent = '$8.000/h ($1.000/km)';
-      lblTarde.textContent = '$10.000/h ($1.000/km)';
-      lblNocturno.textContent = '$12.000/h ($1.000/km)';
+      lblHabil.textContent = '$8.000/h';
+      lblTarde.textContent = '$10.000/h';
+      lblNocturno.textContent = '$12.000/h';
     } else if(mode === '1'){
-      lblHabil.textContent = '$12.000/h ($1.000/km)';
-      lblTarde.textContent = '$15.000/h ($1.000/km)';
-      lblNocturno.textContent = '$18.000/h ($1.000/km)';
+      lblHabil.textContent = '$12.000/h';
+      lblTarde.textContent = '$15.000/h';
+      lblNocturno.textContent = '$18.000/h';
     } else {
       lblHabil.textContent = '$12.000/h';
       lblTarde.textContent = '$15.000/h';
@@ -3314,14 +3314,10 @@ function recalcAll(){
 
   if(isKmService){
     // Modalidad 1 o 2 (cobro de KM + Tiempo)
-    const titleLabel = mode === '1'
-      ? '💰 Resumen Total de la Atención (Honorarios TENS + Desplazamiento)'
-      : '💰 Resumen Total de la Atención (Resguardo TENS + Desplazamiento)';
+    const titleLabel = '💰 Resumen Total (Honorarios por asistencia + Desplazamiento)';
     $('#sumBoxTitle').textContent = titleLabel;
 
-    $('#sumTimeLabel').textContent = mode === '1'
-      ? `Tiempo de acompañamiento en destino (${durationText})`
-      : `Tiempo de Resguardo y Espera Clínica TENS (${durationText})`;
+    $('#sumTimeLabel').textContent = `Honorarios por asistencia (${durationText})`;
 
     const fmtKm = lastTotalKm.toFixed(1).replace('.', ',') + ' km';
     $('#sumKmText').textContent = fmtKm;
@@ -3456,7 +3452,7 @@ function updateRingDisplay(){
   } else {
     // Modalidad 1 y 2
     $('#ringTitle').textContent = `📍 Comuna de inicio: ${detectedComuna} → ${detectedRing.name}`;
-    $('#ringDesc').innerHTML = `Tarifa mínima correspondiente a su dirección: <b>${$c(detectedRing.minFare)}</b> (aplica si la suma de KM + Tiempo resulta menor a este monto).`;
+    $('#ringDesc').innerHTML = `Tarifa mínima correspondiente a su dirección: <b>${$c(detectedRing.minFare)}</b> (aplicará el valor total de la atención cuando resulte mayor).`;
   }
 }
 
@@ -4150,7 +4146,7 @@ function renderPricing(idaKm, vueltaKm, totalKm, totalMin, idaMin, vueltaMin){
   }
 
   $('#resultPanel').style.display = (mode === '1' || mode === '2') ? 'block' : 'none';
-  $('#lblResultTitle').textContent = 'Distancia total Ida y Vuelta:';
+  $('#lblResultTitle').textContent = 'Desplazamiento asistido (ida y vuelta)';
   $('#outKm').textContent = `${fmtTotal} km`;
   $('#outTime').textContent = totalMin > 0 ? `(aprox. ${totalMin} min de conducción total · ${lastRouteIdaMin} min de ida)` : '';
 
