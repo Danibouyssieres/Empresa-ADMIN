@@ -230,6 +230,10 @@ nav a:not(.btn):hover{color:var(--sage)}
 .plans .p-feats li{display:flex;align-items:flex-start;gap:7px;line-height:1.38}
 .plans .p-feats li span.chk{color:#8fe0c0;font-weight:800;flex-shrink:0}
 .plans .pp{font-family:Georgia,serif;font-size:1.55rem;font-weight:700;color:#8fe0c0;margin-top:auto;padding-top:8px;border-top:1px solid rgba(255,255,255,.14)}
+.reg-price-stack{display:grid;gap:10px;margin-top:6px}
+.band-includes{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:16px 20px;margin-top:8px}
+.band-includes h4{margin:0 0 8px;font-family:Georgia,serif;font-size:1.05rem;color:#8fe0c0}
+.band-includes .p-feats{margin:0}
 .band-note{font-size:.88rem;color:#c9dcd8;margin-top:4px;line-height:1.45}
 .note{background:var(--mist);border-radius:var(--r);padding:18px 22px;margin-top:18px;font-size:.98rem}
 .note li{margin:5px 0}
@@ -365,42 +369,36 @@ footer .wrap{display:grid;gap:8px}
   </div>
   <div class="band">
     <h3>Programas Especiales Regionales (RM, Valparaíso y O'Higgins)</h3>
-    <p style="font-size:.95rem">Paquetes de valor cerrado con asistencia clínica integral y apoyo en el desplazamiento ida y vuelta dentro de la región seleccionada (RM, Valparaíso u O'Higgins), gastos de desplazamiento incluidos, acompañamiento clínico TENS permanente, control preventivo de signos vitales e implementos de apoyo sin costo. <b>El tiempo contratado (4 o 6 horas) comienza a correr exclusivamente desde la llegada al centro médico o lugar de atención hasta el término de la misma</b> (los tiempos de desplazamiento no descuentan horas del bloque clínico).</p>
+    <p style="font-size:.95rem;margin:0">Paquetes de acompañamiento y asistencia clínica para personas que necesiten atenderse dentro de la Región Metropolitana por varias horas, o realizar desplazamientos por atención médica fuera de Santiago (Valparaíso y O'Higgins) a valor cerrado sin modificaciones, todo incluido.</p>
+    <p style="font-size:.95rem;margin:0"><b>El tiempo contratado (4 o 6 horas) comienza a correr exclusivamente desde la llegada al centro médico o lugar de atención hasta el término de la misma</b> (los tiempos de desplazamiento no descuentan horas del bloque clínico).</p>
     <ul class="plans">
-      <li class="plan-rm-wide">
-        <span class="pn">Programa Urbano Región Metropolitana (RM)</span>
-        <span class="pd">Cobertura clínica cerrada en las 37 comunas urbanas de los 3 Anillos de la RM</span>
-        <ul class="p-feats">
-          <li><span class="chk">✓</span><span>Apoyo asistido para el desplazamiento ida y vuelta en las 37 comunas de la RM</span></li>
-          <li><span class="chk">✓</span><span>Gastos de desplazamiento incluidos, acompañamiento TENS permanente e implementos gratuitos</span></li>
-          <li><span class="chk">✓</span><span>El bloque horario contratado corre exclusivamente en destino</span></li>
-        </ul>
-        <div class="rm-price-split">
-          <div class="rm-price-box"><span>Plan Base (4 Horas)</span><strong>$95.000</strong></div>
-          <div class="rm-price-box"><span>Plan Extendido (6 Horas)</span><strong>$125.000</strong></div>
+      <li>
+        <span class="pn">Región Metropolitana (RM)</span>
+        <span class="pd">37 comunas urbanas de los Anillos 1, 2 y 3</span>
+        <div class="reg-price-stack">
+          <div class="rm-price-box"><span>Plan Base (4 horas)</span><strong>$95.000</strong></div>
+          <div class="rm-price-box"><span>Plan Extendido (6 horas)</span><strong>$125.000</strong></div>
         </div>
       </li>
       <li>
-        <span class="pn">Programa Interregional Estándar (4 Horas)</span>
-        <span class="pd">Valparaíso u O'Higgins · Hasta 4 horas de permanencia en destino</span>
-        <ul class="p-feats">
-          <li><span class="chk">✓</span><span>Apoyo asistido para el desplazamiento ida y vuelta</span></li>
-          <li><span class="chk">✓</span><span>Gastos de desplazamiento incluidos</span></li>
-          <li><span class="chk">✓</span><span>Acompañamiento y asistencia clínica en destino</span></li>
-        </ul>
-        <span class="pp">$250.000</span>
-      </li>
-      <li>
-        <span class="pn">Programa Interregional Crónico / Oncológico (6 Horas)</span>
-        <span class="pd">Valparaíso u O'Higgins · Hasta 6 horas de cobertura continua</span>
-        <ul class="p-feats">
-          <li><span class="chk">✓</span><span>Ideal para quimioterapias, diálisis o cirugías ambulatorias</span></li>
-          <li><span class="chk">✓</span><span>Apoyo asistido ida y vuelta con monitoreo clínico</span></li>
-          <li><span class="chk">✓</span><span>Gastos de desplazamiento incluidos</span></li>
-        </ul>
-        <span class="pp">$300.000</span>
+        <span class="pn">Regiones (Valparaíso u O'Higgins)</span>
+        <span class="pd">Atenciones médicas fuera de Santiago</span>
+        <div class="reg-price-stack">
+          <div class="rm-price-box"><span>Programa Interregional Estándar (4 horas)</span><strong>$250.000</strong></div>
+          <div class="rm-price-box"><span>Programa Interregional Crónico / Oncológico (6 horas)</span><strong>$300.000</strong></div>
+        </div>
       </li>
     </ul>
+    <div class="band-includes">
+      <h4>Todos los paquetes incluyen:</h4>
+      <ul class="p-feats">
+        <li><span class="chk">✓</span><span>Acompañamiento y asistencia clínica TENS permanente durante toda la atención.</span></li>
+        <li><span class="chk">✓</span><span>Control preventivo de signos vitales en el domicilio antes de salir.</span></li>
+        <li><span class="chk">✓</span><span>Apoyo asistido para el desplazamiento ida y vuelta con gastos de ruta incluidos (sin recargos sorpresa).</span></li>
+        <li><span class="chk">✓</span><span>Implementos gratuitos: silla de ruedas, burrito, bastones y cojines ergonómicos para espalda y asiento.</span></li>
+        <li><span class="chk">✓</span><span>Colación durante la atención.</span></li>
+      </ul>
+    </div>
     <p class="band-note">En caso de exceder las horas contratadas en destino (aplica para Programa Urbano RM de 4h/6h y Programa Interregional Estándar de 4h), el tiempo adicional se liquida en tramos de 30 minutos con tope máximo de 2 horas extras: $15.000 por 30 min, $25.000 por 1 hora, $40.000 por 1h 30m y $50.000 por 2 horas extras (el Programa Interregional Crónico / Oncológico de 6h en Valparaíso/O'Higgins opera con cobertura cerrada improrrogable por protocolo de seguridad). No incluye estacionamiento en recinto.</p>
     <div style="margin-top:8px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">
       <a class="btn sm" style="background:#8fe0c0;color:#0A363F;box-shadow:none" href="reservar.html?svc=5#secModalidad">Cotizar esta modalidad</a>
