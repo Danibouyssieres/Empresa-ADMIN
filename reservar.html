@@ -689,7 +689,6 @@ footer a{color:#fff}
             <div id="resultPanel" class="result-box" style="display:none">
               <div class="result-km"><span id="lblResultTitle">Desplazamiento asistido (ida y vuelta)</span> <b id="outKm" style="display:none">0 km</b> <span id="outTime" style="display:none;font-size:.86rem"></span></div>
               <div class="result-price" id="outPrice">$0</div>
-              <div class="result-sub">Valor cerrado calculado según ruta</div>
 
               <ul class="breakdown" style="display:none">
                 <li><span>Distancia de Ida (A → B):</span> <b id="bdOneWay">0 km</b></li>
@@ -4091,7 +4090,7 @@ async function computeRoute(){
       if(mode === '4' || mode === '5'){
         setRouteStatus('✅ Ruta de Ida y Vuelta calculada y confirmada.');
       } else {
-        setRouteStatus('✅ Ruta de Ida y Vuelta calculada y sumada al total.');
+        setRouteStatus('');
       }
     } else {
       setRouteStatus('⚠️ No se pudo trazar ruta vehicular entre ambos puntos.');
