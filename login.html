@@ -179,18 +179,18 @@ input:focus {
 
   <div id="errMsg" class="error-msg">Credenciales incorrectas. Verifique el usuario oficial y la contraseña maestra.</div>
 
-  <form id="loginForm" onsubmit="handleLogin(event)">
+  <form id="loginForm" autocomplete="off" onsubmit="handleLogin(event)">
     <div class="form-group">
       <label for="u_user">Usuario / Correo Oficial</label>
-      <input type="text" id="u_user" value="contacto@movilidadysaludasistida.cl" placeholder="contacto@movilidadysaludasistida.cl" required autofocus>
+      <input type="text" id="u_user" placeholder="Ingrese su correo" autocomplete="off" required autofocus>
     </div>
 
     <div class="form-group">
       <label for="u_pass">Contraseña Maestra</label>
-      <input type="password" id="u_pass" placeholder="••••••••" required>
+      <input type="password" id="u_pass" placeholder="Ingrese su contraseña" autocomplete="off" required>
     </div>
 
-    <button type="submit" class="btn-submit">🔐 Iniciar Sesión en Plataforma</button>
+    <button type="submit" id="btnSubmit" class="btn-submit">🔐 Iniciar Sesión en Plataforma</button>
   </form>
 
   <div class="footer-links">
@@ -200,37 +200,46 @@ input:focus {
 </div>
 
 <script>
-function handleLogin(e){
+async function handleLogin(e){
   if(e && e.preventDefault) e.preventDefault();
   var u = (document.getElementById('u_user').value || '').trim().toLowerCase();
   var p = (document.getElementById('u_pass').value || '').trim();
   var errMsg = document.getElementById('errMsg');
+  var btn = document.getElementById('btnSubmit');
   errMsg.style.display = 'none';
 
-  // Validación de credenciales maestras (Superadmin con acceso global unificado)
-  var isMaster = (u === 'contacto@movilidadysaludasistida.cl' || u === 'movilidadysaludasistida@gmail.com' || u === 'admin' || u === 'supervisor') &&
-                 (p === 'msa2026admin' || p === 'MSA2026Admin' || p === 'admin123' || p === 'msa2026' || p === 'admin');
-
-  if(isMaster){
-    var token = 'msa-auth-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
-    var sess = {
-      role: 'admin',
-      roleLabel: 'Superadmin',
-      name: 'Supervisión Central y Operaciones',
-      user: 'contacto@movilidadysaludasistida.cl',
-      permissions: ['all', 'gestion', 'finanzas', 'terreno', 'calendario', 'staff'],
-      token: token,
-      loginAt: new Date().toISOString()
-    };
-    try {
-      sessionStorage.setItem('msa-session', JSON.stringify(sess));
-      localStorage.setItem('msa-admin-token', token);
-      localStorage.setItem('msa-admin-user', JSON.stringify(sess));
-    } catch(err){}
-    window.location.href = 'admin.html';
+  if(!u || !p){
+    errMsg.style.display = 'block';
     return;
   }
 
+  if(btn){
+    btn.disabled = true;
+    btn.textContent = 'Verificando acceso...';
+  }
+
+  try {
+    var res = await fetch('/api/auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ user: u, pass: p })
+    });
+    var data = await res.json().catch(function(){ return {}; });
+    if(res.ok && data && data.ok && data.token && data.session){
+      try {
+        sessionStorage.setItem('msa-session', JSON.stringify(data.session));
+        localStorage.setItem('msa-admin-token', data.token);
+        localStorage.setItem('msa-admin-user', JSON.stringify(data.session));
+      } catch(err){}
+      window.location.href = 'admin.html';
+      return;
+    }
+  } catch(err){}
+
+  if(btn){
+    btn.disabled = false;
+    btn.textContent = '🔐 Iniciar Sesión en Plataforma';
+  }
   errMsg.style.display = 'block';
 }
 
