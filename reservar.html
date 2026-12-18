@@ -5776,7 +5776,7 @@ function updateSlots(keepCurrentTime = true){
 
     const availUnits = activeBlockObj.availUnits;
     stBox.className = 'status-box ok';
-    stBox.innerHTML = `<span>✅ <b>Cupo verificado y disponible</b> para el <b>${formatHumanDate(dateStr)}</b> a las <b>${curTime} hrs</b> (${availUnits.length} de ${capacidadSimultanea} unidad disponible).</span>`;
+    stBox.innerHTML = `<span>✅ <b>Cupo verificado y disponible</b> para el <b>${formatHumanDate(dateStr)}</b> a las <b>${curTime} hrs</b> (${availUnits.length} de ${capacidadSimultanea} ${capacidadSimultanea === 1 ? 'profesional disponible' : 'profesionales disponibles'}).</span>`;
     if(tensSelect){
       if(tensSelect.tagName === 'SELECT'){
         tensSelect.innerHTML = availUnits.map((t,idx)=>`<option value="${t.id}">${idx===0?'Asignación titular: ':''}${e(t.nom)} (${e(t.veh||'Unidad TENS')})</option>`).join('');
