@@ -3313,10 +3313,14 @@ function recalcAll(){
 
   if(isKmService){
     // Modalidad 1 o 2 (cobro de KM + Tiempo)
-    const titleLabel = '💰 Resumen Total (Honorarios por asistencia + Desplazamiento)';
+    const titleLabel = mode === '2'
+      ? '💰 Resumen Total (Honorarios de movilidad + Desplazamiento)'
+      : '💰 Resumen Total (Honorarios por asistencia + Desplazamiento)';
     $('#sumBoxTitle').textContent = titleLabel;
 
-    $('#sumTimeLabel').textContent = `Honorarios por asistencia (${durationText})`;
+    $('#sumTimeLabel').textContent = mode === '2'
+      ? `Honorarios de movilidad (${durationText})`
+      : `Honorarios por asistencia (${durationText})`;
 
     const fmtKm = lastTotalKm.toFixed(1).replace('.', ',') + ' km';
     $('#sumKmText').textContent = fmtKm;
