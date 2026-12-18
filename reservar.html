@@ -778,7 +778,7 @@ footer a{color:#fff}
                     ¿A qué hora está programada su cita médica o compromiso? *
                   </label>
                   <p id="lblAppTimeHelper" style="font-size:.81rem;color:var(--mute);margin:0 0 10px;line-height:1.4">
-                    Calculamos su salida considerando tiempo de viaje, 10 min de abordaje TENS y 20 min de margen previo para admisión.
+                    Calculamos su salida considerando tiempo de viaje, 10 min de abordaje y 20 min de margen previo para admisión.
                   </p>
                   <div>
                     <select id="appTimeInput" onchange="onAppTimeChange()" name="hora-cita-medica" class="hora-cita-medica" style="width:100%;padding:10px 12px;font-size:.92rem;background:var(--mist);border:1.5px solid var(--line);border-radius:10px"></select>
@@ -1914,12 +1914,12 @@ function applyModalityVisibility(){
     }
     if(mode === '1'){
       $('#timeSectionTitle').textContent = '⏱️ Permanencia en Destino y Duración del Servicio Completo';
-      $('#timeSectionSub').textContent = 'Indique cuánto tiempo estima permanecer en el recinto de destino. El cobro por hora TENS corre exclusivamente durante la permanencia en destino (desde la llegada hasta el término de la atención), sin sumar los minutos de traslado ida/vuelta.';
+      $('#timeSectionSub').textContent = 'Indique cuánto tiempo estima permanecer en el recinto de destino. El cobro por hora de asistencia corre exclusivamente durante la permanencia en destino (desde la llegada hasta el término de la atención), sin sumar los minutos de traslado ida/vuelta.';
       if($('#lblStayDestino')) $('#lblStayDestino').textContent = '¿Cuánto estimas que durará tu atención, trámite o actividad en el lugar? *';
       if($('#tlBadge')) $('#tlBadge').textContent = 'Ida + Asistencia + Retorno';
     } else {
       $('#timeSectionTitle').textContent = '⏱️ Permanencia en Destino y Duración del Servicio Completo';
-      $('#timeSectionSub').textContent = 'Indique cuánto tiempo estima que el vehículo permanecerá esperando en el lugar. El cobro por tiempo se aplica exclusivamente a la espera en destino ($8.000/h).';
+      $('#timeSectionSub').textContent = 'Indique cuánto tiempo estima permanecer en el recinto de destino. El cobro por hora de movilidad corre exclusivamente durante la permanencia en destino (desde la llegada hasta el término de la atención), sin sumar los minutos de traslado ida/vuelta.';
       if($('#lblStayDestino')) $('#lblStayDestino').textContent = '¿Cuánto tiempo de espera requerirá en destino? *';
       if($('#tlBadge')) $('#tlBadge').textContent = 'Ida + Espera en Destino + Retorno';
     }
@@ -2020,13 +2020,13 @@ function applyModalityVisibility(){
   if(lblAppPrompt){
     if(isEventCon){
       lblAppPrompt.textContent = '¿A qué hora inicia el evento? *';
-      if(lblAppHelper) lblAppHelper.textContent = 'Calculamos su salida considerando tiempo de viaje, 10 min de abordaje TENS y 20 min de margen previo para llegar con tranquilidad.';
+      if(lblAppHelper) lblAppHelper.textContent = 'Calculamos su salida considerando tiempo de viaje, 10 min de abordaje y 20 min de margen previo para llegar con tranquilidad.';
     } else if(mode === '5'){
       lblAppPrompt.textContent = '¿A qué hora debe estar en el centro médico en Santiago? *';
-      if(lblAppHelper) lblAppHelper.textContent = 'Calculamos su salida considerando tiempo de desplazamiento interregional, 10 min de abordaje TENS y 20 min de margen previo para admisión.';
+      if(lblAppHelper) lblAppHelper.textContent = 'Calculamos su salida considerando tiempo de desplazamiento interregional, 10 min de abordaje y 20 min de margen previo para admisión.';
     } else {
       lblAppPrompt.textContent = '¿A qué hora está programada su cita médica o compromiso? *';
-      if(lblAppHelper) lblAppHelper.textContent = 'Calculamos su salida considerando tiempo de viaje, 10 min de abordaje TENS y 20 min de margen previo para admisión.';
+      if(lblAppHelper) lblAppHelper.textContent = 'Calculamos su salida considerando tiempo de viaje, 10 min de abordaje y 20 min de margen previo para admisión.';
     }
   }
 
