@@ -603,7 +603,7 @@ footer a{color:#fff}
           <button type="button" id="eventBtn_sin" class="reg-sq active" onclick="selectEventSubMode('sin_traslado')">
             <span class="reg-check" id="eventChk_sin">✓</span>
             <div>
-              <strong>Pack Asistencia en Recinto (Sin desplazamiento vehicular)</strong>
+              <strong>Pack Asistencia en Recinto (Sin desplazamiento)</strong>
               <small>La familia lleva al paciente · Atención TENS continua durante la celebración</small>
             </div>
           </button>
@@ -983,7 +983,7 @@ footer a{color:#fff}
             <ul class="breakdown" style="border-top:0;padding-top:0;margin-top:0">
               <li class="svc-summary-row"><span id="dirSvcLbl">Modalidad seleccionada:</span> <b id="dirSvcName">Cuidados a Domicilio</b></li>
               <li id="dirRegionRow" style="display:none"><span>Región del programa:</span> <b id="dirRegionVal">Región de Valparaíso</b></li>
-              <li><span id="dirTimeLbl">Valor por Tiempo de Asistencia:</span> <b id="dirTimeDesc">2 h ($24.000) · Hábil</b></li>
+              <li class="svc-summary-row"><span id="dirTimeLbl">Valor por Tiempo de Asistencia:</span> <b id="dirTimeDesc">2 h ($24.000) · Hábil</b></li>
               <li class="total-real-row">
                 <span class="tr-lbl">VALOR REAL TOTAL DE LA ATENCIÓN:</span> <b class="tr-val" id="dirFinalTotal">$24.000</b>
               </li>
@@ -1653,7 +1653,7 @@ function refreshDuration34Options(resetSelection = false){
     const isCon = selectedEventSubMode === 'con_traslado';
     $('#lblHours34').textContent = isCon
       ? 'Pack Integral con Movilidad Asistida (Ida y Vuelta + Atención en Evento)'
-      : 'Plan de Asistencia en Recinto (Sin desplazamiento vehicular)';
+      : 'Plan de Asistencia en Recinto (Sin desplazamiento)';
     $('#selHours34').innerHTML = isCon ? `
       <option value="4">Pack Base (4 hrs continuas en el recinto + Movilidad asistida ida/vuelta) — $95.000</option>
       <option value="6">Pack Total (6 hrs continuas en el recinto + Movilidad asistida ida/vuelta) — $125.000</option>
