@@ -667,10 +667,10 @@ footer a{color:#fff}
             <input id="b_depto" type="text" placeholder="Depto, torre, block o condominio (opcional)" style="width:100%;padding:9px 12px;border-radius:var(--r);border:1px solid var(--line);background:var(--card);font-size:.92rem;color:var(--ink)">
           </div>
 
-          <!-- ANILLO COMUNAL DETECTADO Y TARIFA MÍNIMA (SOLO VISIBLE EN MODALIDAD 1 Y 2) -->
+          <!-- SECTOR COMUNAL DETECTADO Y TARIFA MÍNIMA (SOLO VISIBLE EN MODALIDAD 1 Y 2) -->
           <div id="ringInfoBox" class="ring-badge-box">
-            <strong id="ringTitle">📍 Anillo detectado: —</strong>
-            <div id="ringDesc">Seleccione o busque su dirección de inicio para conocer su anillo comunal y tarifa mínima correspondiente.</div>
+            <strong id="ringTitle">📍 Sector detectado: —</strong>
+            <div id="ringDesc">Seleccione o busque su dirección de inicio para conocer su sector comunal y tarifa mínima correspondiente.</div>
           </div>
 
           <!-- DIRECCIÓN DE DESTINO B (VISIBLE EN MODALIDAD 1, 2 Y 5) -->
@@ -686,8 +686,8 @@ footer a{color:#fff}
 
           <!-- CONTROLES EXCLUSIVOS DE CÁLCULO DE KILÓMETROS (SOLO VISIBLE EN MODALIDAD 1 Y 2) -->
           <div id="kmCalcControls">
-            <!-- RESULTADO DE KILÓMETROS -->
-            <div id="resultPanel" class="result-box" style="display:none">
+            <!-- RESULTADO DE KILÓMETROS (OCULTO VISUALMENTE; CÁLCULO INTERNO ACTIVO) -->
+            <div id="resultPanel" class="result-box" style="display:none !important">
               <div class="result-km"><span id="lblResultTitle">Desplazamiento asistido (ida y vuelta)</span> <b id="outKm" style="display:none">0 km</b> <span id="outTime" style="display:none;font-size:.86rem"></span></div>
               <div class="result-price" id="outPrice">$0</div>
 
@@ -937,7 +937,7 @@ footer a{color:#fff}
             <b id="tlHorasEfectivas" style="color:#168F4A;font-size:1.1rem;margin-top:auto;display:flex;align-items:flex-end;font-weight:700">2 h y 30 min (150 min)</b>
           </div>
         </div>
-        <div id="tlDesgloseDetalle" style="font-size:.83rem;color:var(--mute);line-height:1.5;border-top:1px dashed var(--line);padding-top:10px">
+        <div id="tlDesgloseDetalle" style="display:none;font-size:.83rem;color:var(--mute);line-height:1.5;border-top:1px dashed var(--line);padding-top:10px">
           Fórmula del servicio: 10 min abordaje + 30 min viaje ida + 60 min en destino + 30 min viaje retorno = 130 min continuos estimados → 2 h y 30 min efectivos a liquidar y reservar (bloques de 30 min).
         </div>
       </div>
@@ -948,20 +948,20 @@ footer a{color:#fff}
            ========================================================================= -->
       <!-- CAJA DE SUMA KM + TIEMPO (HABILITADA EN MODALIDAD 1 Y 2) -->
       <div id="sumKmTimeSection" class="grand-total-box">
-        <h3 id="sumBoxTitle" style="margin-bottom:6px">💰 Resumen Total (Honorarios por asistencia + Desplazamiento)</h3>
+        <h3 id="sumBoxTitle" style="margin-bottom:6px">💰 Resumen Total de la Atención</h3>
         <div class="gt-grid">
           <div>
             <ul class="breakdown" style="border-top:0;padding-top:0;margin-top:0">
-              <li><span>1. <span id="sumTimeLabel">Honorarios por asistencia</span>:</span> <b id="sumTimeVal">$12.000</b></li>
-              <li><span>2. Desplazamiento asistido (ida y vuelta)<span id="sumKmText" style="display:none">0 km</span>:</span> <b id="sumKmVal">$0</b></li>
-              <li style="border-top:1px solid var(--line);padding-top:6px;margin-top:4px">
+              <li style="display:none"><span>1. <span id="sumTimeLabel">Honorarios por asistencia</span>:</span> <b id="sumTimeVal">$12.000</b></li>
+              <li style="display:none"><span>2. Desplazamiento asistido (ida y vuelta)<span id="sumKmText" style="display:none">0 km</span>:</span> <b id="sumKmVal">$0</b></li>
+              <li style="display:none;border-top:1px solid var(--line);padding-top:6px;margin-top:4px">
                 <span>Subtotal calculado:</span> <b id="sumRawTotal">$12.000</b>
               </li>
               <li id="sumRingFloorRow">
-                <span>Tarifa mínima según su Anillo Comunal:</span> <b id="sumRingFloorVal">Seleccione dirección A</b>
+                <span>Tarifa mínima según su Sector Comunal:</span> <b id="sumRingFloorVal">Seleccione dirección A</b>
               </li>
               <li class="total-real-row">
-                <span class="tr-lbl">VALOR REAL TOTAL DE LA ATENCIÓN:</span> <b class="tr-val" id="sumFinalTotal">$12.000</b>
+                <span class="tr-lbl">VALOR TOTAL DE LA ATENCIÓN:</span> <b class="tr-val" id="sumFinalTotal">$12.000</b>
               </li>
               <li style="color:var(--mute);font-size:.88rem">
                 <span>Saldo 50% a pagar al finalizar la atención:</span> <b id="sumSaldoFinal">$6.000</b>
@@ -1209,7 +1209,7 @@ footer a{color:#fff}
 
       <div class="info-banner">
         <b>📌 Información importante sobre su reserva:</b><br>
-        Al confirmar este formulario, su bloque horario quedará pre-registrado inmediatamente en nuestro sistema. Para confirmar el bloqueo exclusivo de la jornada y del profesional TENS, deberá abonar el 50 % calculado arriba, y el 50 % restante se paga al finalizar la atención.
+        Al confirmar este formulario, su bloque horario quedará pre-registrado inmediatamente en nuestro sistema. Para confirmar el bloqueo exclusivo de la jornada y del profesional TENS, deberá abonar el 50 % calculado arriba, y el 50 % restante se paga al finalizar la atención. Los valores no incluyen estacionamientos en recintos (clínicas, hospitales, etc.), los cuales se reembolsan según ticket o boleta al finalizar.
       </div>
 
       <div style="margin-top:18px;padding:14px 16px;background:var(--mist);border:1px solid var(--line);border-radius:10px">
@@ -1397,19 +1397,19 @@ function getJornadaLabel(jornada, mode){
 const RINGS_DATA = [
   {
     id: 1,
-    name: 'Anillo 1 (Maipú y alrededores)',
+    name: 'Sector 1 (Maipú y alrededores)',
     minFare: 25000,
     comunas: ['Cerrillos', 'Maipú', 'Padre Hurtado']
   },
   {
     id: 2,
-    name: 'Anillo 2 (Santiago Centro, Sur y Poniente)',
+    name: 'Sector 2 (Santiago Centro, Sur y Poniente)',
     minFare: 35000,
     comunas: ['Calera de Tango', 'Cerro Navia', 'El Bosque', 'Estación Central', 'La Cisterna', 'La Granja', 'La Pintana', 'Lo Espejo', 'Lo Prado', 'Pedro Aguirre Cerda', 'Pudahuel', 'Quinta Normal', 'San Bernardo', 'San Joaquín', 'San Miguel', 'San Ramón', 'Santiago Centro']
   },
   {
     id: 3,
-    name: 'Anillo 3 (Sector Oriente y perímetro urbano)',
+    name: 'Sector 3 (Sector Oriente y perímetro urbano)',
     minFare: 50000,
     comunas: ['Conchalí', 'Huechuraba', 'Independencia', 'La Florida', 'La Reina', 'Las Condes', 'Lo Barnechea', 'Macul', 'Ñuñoa', 'Peñaflor', 'Peñalolén', 'Providencia', 'Puente Alto', 'Quilicura', 'Recoleta', 'Renca', 'Vitacura']
   }
@@ -1616,7 +1616,7 @@ function refreshDuration34Options(resetSelection = false){
     if(detectedRing && detectedRing.id === 2) minH = 3;
     else if(detectedRing && detectedRing.id === 3) minH = 4;
 
-    const ringLabel = detectedRing ? detectedRing.name : 'Anillo 1';
+    const ringLabel = detectedRing ? detectedRing.name : 'Sector 1';
     $('#lblHours34').textContent = 'Horas de cuidado continuo requeridas *';
 
     let opts = '';
@@ -3317,10 +3317,7 @@ function recalcAll(){
 
   if(isKmService){
     // Modalidad 1 o 2 (cobro de KM + Tiempo)
-    const titleLabel = mode === '2'
-      ? '💰 Resumen Total (Honorarios de movilidad + Desplazamiento)'
-      : '💰 Resumen Total (Honorarios por asistencia + Desplazamiento)';
-    $('#sumBoxTitle').textContent = titleLabel;
+    $('#sumBoxTitle').textContent = '💰 Resumen Total de la Atención';
 
     $('#sumTimeLabel').textContent = mode === '2'
       ? `Honorarios de movilidad (${durationText})`
@@ -3342,7 +3339,7 @@ function recalcAll(){
       finalTotal = Math.max(finalTotal, detectedRing.minFare);
     } else {
       $('#sumRingFloorRow').style.display = 'flex';
-      $('#sumRingFloorVal').textContent = 'Ingrese dirección A para verificar mínimo de anillo';
+      $('#sumRingFloorVal').textContent = 'Ingrese dirección A para verificar mínimo de sector';
     }
 
     lastFinalTotal = finalTotal;
@@ -3435,9 +3432,9 @@ function detectRingFromText(addrText, lat, lon){
   }
   if(lat && lon){
     const dMaipu = haversineKm(-33.505, -70.76, lat, lon);
-    if(dMaipu <= 8.5) return {ring: RINGS_DATA[0], comuna: 'Sector Anillo 1'};
-    if(dMaipu <= 18.5) return {ring: RINGS_DATA[1], comuna: 'Sector Anillo 2'};
-    return {ring: RINGS_DATA[2], comuna: 'Sector Anillo 3'};
+    if(dMaipu <= 8.5) return {ring: RINGS_DATA[0], comuna: 'Sector 1'};
+    if(dMaipu <= 18.5) return {ring: RINGS_DATA[1], comuna: 'Sector 2'};
+    return {ring: RINGS_DATA[2], comuna: 'Sector 3'};
   }
   return null;
 }
@@ -4164,7 +4161,7 @@ function renderPricing(idaKm, vueltaKm, totalKm, totalMin, idaMin, vueltaMin){
     }
   }
 
-  $('#resultPanel').style.display = (mode === '1' || mode === '2') ? 'block' : 'none';
+  $('#resultPanel').style.display = 'none';
   $('#lblResultTitle').textContent = 'Desplazamiento asistido (ida y vuelta)';
   $('#outKm').textContent = `${fmtTotal} km`;
   $('#outTime').textContent = totalMin > 0 ? `(aprox. ${totalMin} min de conducción total · ${lastRouteIdaMin} min de ida)` : '';
@@ -7488,7 +7485,7 @@ async function submitBooking(ev){
         ${showDest ? `<li><span>🏁 <b>Dirección de Destino / Recinto (B):</b></span> <span>${e(to)}</span></li>` : ''}
         <li><span>⏱️ <b>${mode === '5' ? 'Programa y Tiempo:' : (mode === '4' ? 'Plan de Cobertura:' : 'Jornada y Tiempo:')}</b></span> <span>${mode === '5' ? e(lastInterBreakdown) : (mode === '4' ? `${e(currentDurationText)} · Tarifa Plana Cerrada` : `${e(getJornadaLabel(currentJornada, mode))} · ${dur} min (${$c(lastTimeCost)})`)}</span></li>
         ${showMap && (mode === '1' || mode === '2') ? `
-          <li><span>⭕ <b>Anillo Comunal:</b></span> <span>${e(ringLabel)}</span></li>
+          <li><span>⭕ <b>Sector Comunal:</b></span> <span>${e(ringLabel)}</span></li>
           <li><span>🛣️ <b>Desplazamiento clínico en ruta (Ida y Vuelta):</b></span> <span><b>${e(fmtTotalKm)}</b> (${$c(lastKmCost)})</span></li>
         ` : ''}
         <li style="background:var(--mist);border-color:var(--teal)">
