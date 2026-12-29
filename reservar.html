@@ -463,14 +463,14 @@ footer a{color:#fff}
          ========================================================================= -->
     <section class="card" id="secAgenda">
       <span class="step-tag">Sección 1 de 4 · Modalidad, Fecha y Bloque de Turno</span>
-      <h2>1. Seleccione la modalidad de servicio, fecha y turno general en agenda</h2>
+      <h2>1. Seleccione la modalidad de servicio, fecha y turno en agenda</h2>
 
       <!-- SELECTOR DE MODALIDAD DE SERVICIO PRINCIPAL -->
       <div class="full-modality-bar" style="margin-bottom:18px">
         <label for="b_svc_type">Modalidad de Servicio Principal *</label>
         <select id="b_svc_type" required onchange="onServiceTypeChange(); if(typeof window.actualizarTarifaSegunAgenda==='function') window.actualizarTarifaSegunAgenda();">
-          <option value="1">1. Servicio Integral (Asistencia + Movilidad)</option>
-          <option value="2">2. Movilidad Asistida</option>
+          <option value="1">1. Movilidad Asistida</option>
+          <option value="2">2. Movilidad</option>
           <option value="3">3. Cuidados a Domicilio y Trámites Peatonales</option>
           <option value="4">4. Acompañamiento Clínico en Eventos Sociales y Celebraciones</option>
           <option value="5">5. Programas Especiales Regionales (RM, Valparaíso y O'Higgins)</option>
@@ -481,7 +481,7 @@ footer a{color:#fff}
       </div>
 
       <p style="font-size:.9rem;color:var(--mute);margin-bottom:12px">
-        Para garantizar puntualidad clínica, sin retrasos acumulados ni sobrecarga, operamos con un tope de <b>2 bloques diarios por profesional</b>. Reservas con <b>mínimo 24 horas de anticipación</b> y hasta <b>30 días corridos</b> hacia adelante.
+        Reservas con mínimo 24 hrs de anticipación y hasta 30 días hacia adelante (máx. 2 bloques diarios por profesional).
       </p>
 
       <input id="b_date" type="hidden" required>
