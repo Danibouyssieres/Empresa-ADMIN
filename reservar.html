@@ -657,6 +657,7 @@ footer a{color:#fff}
               <button type="button" class="search-btn" onclick="searchAddr('from',true)">Buscar</button>
             </div>
             <div id="errFrom" style="display:none;margin-top:6px;padding:8px 12px;background:#fee2e2;border-left:4px solid #ef4444;border-radius:6px;color:#991b1b;font-size:.84rem;line-height:1.4"></div>
+            <div id="interOriginHelper" style="display:none;margin-top:5px;font-size:.8rem;color:var(--mute);line-height:1.35">Por seguridad y logística, el punto de inicio debe estar dentro de la Región Metropolitana (37 comunas urbanas).</div>
             <div id="sugFrom" class="suggestions"></div>
           </div>
 
@@ -1882,14 +1883,17 @@ function applyModalityVisibility(){
       bFrom.placeholder = 'Ingrese nombre del centro de eventos o salón, calle y comuna';
     }
   } else if(mode === '5'){
-    $('#lblFromAddr').innerHTML = `<span class="pin-badge pin-a">A</span>Dirección exacta de inicio / origen (RM, Valparaíso u O'Higgins) *`;
-    $('#lblToAddr').innerHTML = `<span class="pin-badge pin-b">B</span>Dirección exacta de destino (RM, Valparaíso u O'Higgins) *`;
-    bFrom.placeholder = 'Ingrese calle, número exacto y comuna (RM, Valparaíso u O\'Higgins)';
+    $('#lblFromAddr').innerHTML = `<span class="pin-badge pin-a">A</span>Comuna de origen / domicilio de retiro (37 comunas RM) *`;
+    $('#lblToAddr').innerHTML = `<span class="pin-badge pin-b">B</span>Dirección exacta de destino (${selectedInterRegion === 'Región Metropolitana' ? '37 comunas RM' : selectedInterRegion}) *`;
+    bFrom.placeholder = 'Ingrese calle, número exacto y comuna de la Región Metropolitana';
     bTo.placeholder = 'Ingrese nombre de clínica, hospital o dirección con numeración';
+    if($('#interOriginHelper')) $('#interOriginHelper').style.display = 'block';
   } else if(mode === '3'){
+    if($('#interOriginHelper')) $('#interOriginHelper').style.display = 'none';
     $('#lblFromAddr').innerHTML = `Dirección del Domicilio / Lugar de Atención *`;
     bFrom.placeholder = 'Ingrese calle, número exacto y comuna';
   } else {
+    if($('#interOriginHelper')) $('#interOriginHelper').style.display = 'none';
     $('#lblFromAddr').innerHTML = `<span class="pin-badge pin-a">A</span>Dirección del Domicilio / Lugar de Atención (Calle, número exacto y comuna) *`;
     bFrom.placeholder = 'Ingrese calle, número exacto y comuna';
   }
@@ -3697,14 +3701,14 @@ function onFromBlur(){
 }
 
 // ===== CONFIGURACIÓN Y PARÁMETROS GEOGRÁFICOS DE BÚSQUEDA (TOMTOM / ARCGIS) =====
-function getTomTomSearchParams(){
+function getTomTomSearchParams(which){
   const mode = ($('#b_svc_type') && $('#b_svc_type').value) || '1';
   const isInterregional = (mode === '5' && selectedInterRegion !== 'Región Metropolitana');
   const countrySet = 'CL';
-  // Bounding box dinámico según la modalidad:
-  // - Modalidades 1, 2, 3 o 4 (Cobertura Local / RM): '-71.15,-33.80,-70.35,-33.20'
-  // - Programas Interregionales (Modalidad 5): '-72.10,-34.70,-70.20,-32.50' (V Región, RM y VI Región)
-  const boundingBox = isInterregional
+  // Bounding box dinámico según la modalidad y campo:
+  // - Origen ('from') SIEMPRE se acota a la Región Metropolitana (37 comunas urbanas)
+  // - Destino ('to') en Programas Interregionales (Modalidad 5): '-72.10,-34.70,-70.20,-32.50' (V Región, RM y VI Región)
+  const boundingBox = (isInterregional && which !== 'from')
     ? '-72.10,-34.70,-70.20,-32.50'
     : '-71.15,-33.80,-70.35,-33.20';
   return { countrySet, boundingBox, isInterregional, mode };
@@ -3836,7 +3840,19 @@ function validateAddressRegion(item, which){
       return triggerError(outOfRangeMsg);
     }
   } else if(mode === '5'){
-    // Para Programas Especiales Regionales (RM 37 comunas, Valparaíso y O'Higgins):
+    // Para Modalidad 5, el punto de inicio/retiro ('from') SIEMPRE debe estar en las 37 comunas de la RM
+    if(which === 'from'){
+      if(isValpo || isOHiggins){
+        return triggerError('Por seguridad y logística, el punto de inicio debe estar dentro de la Región Metropolitana.');
+      }
+      if(!isRM || !isCovered37){
+        return triggerError(outOfRangeMsg);
+      }
+      clearError();
+      return true;
+    }
+
+    // Para el destino ('to') en Programas Especiales Regionales:
     if(!isRM && !isValpo && !isOHiggins){
       return triggerError(outOfRangeMsg);
     }
@@ -3870,7 +3886,7 @@ async function searchAddr(which, autoPickFirst){
   const q = inp.value.trim();
   if(!q) return;
 
-  const { countrySet, boundingBox, isInterregional, mode } = getTomTomSearchParams();
+  const { countrySet, boundingBox, isInterregional, mode } = getTomTomSearchParams(which);
   setRouteStatus('🔍 Buscando dirección exacta...');
 
   try{
@@ -6814,9 +6830,25 @@ async function submitBooking(ev){
     const fromIsOutside = targetKeywords.some(k => fromLow.includes(k));
     const toIsOutside = targetKeywords.some(k => toLow.includes(k));
     const kmIsInter = (typeof lastTotalKm === 'number' && lastTotalKm >= 70);
-    const coordIsInter = (ptFrom && (ptFrom.lon < -71.15 || ptFrom.lat < -34.0)) || (ptTo && (ptTo.lon < -71.15 || ptTo.lat < -34.0));
+    const fromCoordIsOutside = (ptFrom && (ptFrom.lon < -71.15 || ptFrom.lat < -34.0));
+    const coordIsInter = (ptTo && (ptTo.lon < -71.15 || ptTo.lat < -34.0));
 
-    if(!fromIsOutside && !toIsOutside && !kmIsInter && !coordIsInter){
+    if(fromIsOutside || fromCoordIsOutside){
+      const submitAlert = $('#submitBlockAlert');
+      if(submitAlert){
+        submitAlert.style.display = 'block';
+        submitAlert.innerHTML = `<span>⚠️ <b>Origen fuera de la Región Metropolitana:</b> Por seguridad y logística, el punto de inicio debe estar dentro de la Región Metropolitana. No realizamos retiros en regiones para atenciones en Santiago.</span>`;
+      }
+      if($('#errFrom')){
+        $('#errFrom').style.display = 'block';
+        $('#errFrom').textContent = 'Por seguridad y logística, el punto de inicio debe estar dentro de la Región Metropolitana.';
+      }
+      const targetErr = $('#errFrom') || $('#b_from');
+      if(targetErr) targetErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    if(!toIsOutside && !kmIsInter && !coordIsInter){
       const submitAlert = $('#submitBlockAlert');
       if(submitAlert){
         submitAlert.style.display = 'block';
