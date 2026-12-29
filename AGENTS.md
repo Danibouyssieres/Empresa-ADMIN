@@ -12,7 +12,7 @@ El archivo [`REGLAS_NEGOCIO_RESERVAR.md`](./REGLAS_NEGOCIO_RESERVAR.md) es la **
 
 ### Prohibiciones Estrictas:
 * **NO alterar fórmulas de cálculo ni tarifas:** No modificar el valor por kilómetro (\$1.000/km), tarifas base por hora, valores de paquetes fijos ni porcentajes de abono (50%).
-* **NO modificar pisos mínimos por anillo:** Respetar los mínimos comunales de Anillo 1 (\$18.000), Anillo 2 (\$35.000) y Anillo 3 (\$50.000).
+* **NO modificar pisos mínimos por anillo:** Respetar los mínimos comunales de Anillo 1 (\$20.000), Anillo 2 (\$35.000) y Anillo 3 (\$50.000).
 * **NO alterar reglas operativas ni de seguridad:**
   * El Turno Noche (22:00 a 04:00) **está estrictamente prohibido para traslados vehiculares** (solo permitido para Cuidados a Domicilio y Eventos).
   * El buffer de seguridad entre servicios de un mismo móvil debe ser siempre de **180 minutos (3 horas)**.
