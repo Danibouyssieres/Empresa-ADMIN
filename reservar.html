@@ -2955,6 +2955,15 @@ function updateServiceTimeline(idaMin, abordajeMin, stayMin, retornoMin, rawTota
   }
   box.style.display = 'block';
 
+  const appTimeEl = $('#appTimeInput') || $('#hora-cita-medica') || $('#b_app_time');
+  const appTimeRaw = (appTimeEl && appTimeEl.value) ? tm(appTimeEl.value) : null;
+  const getEffectiveApptStart = (arrivalMin) => {
+    if(appTimeRaw === null || isNaN(appTimeRaw)) return arrivalMin;
+    let appt = appTimeRaw;
+    if(appt < arrivalMin - 720) appt += 1440;
+    return Math.max(arrivalMin, appt);
+  };
+
   // 1. MODALIDAD 5: PROGRAMAS INTERREGIONALES
   if(isInterregional){
     const timeSelect = $('#b_time');
@@ -2970,7 +2979,7 @@ function updateServiceTimeline(idaMin, abordajeMin, stayMin, retornoMin, rawTota
     const stayClinicalMin = progH * 60 + extraM;
 
     const llegadaSantiagoMin = startMin + 10 + routeIda;
-    const salidaSantiagoMin = llegadaSantiagoMin + stayClinicalMin;
+    const salidaSantiagoMin = getEffectiveApptStart(llegadaSantiagoMin) + stayClinicalMin;
     const retornoHogarMin = salidaSantiagoMin + routeRetorno;
     const totalCircuitoMin = 10 + routeIda + stayClinicalMin + routeRetorno;
 
@@ -3008,7 +3017,7 @@ function updateServiceTimeline(idaMin, abordajeMin, stayMin, retornoMin, rawTota
 
     const abordajeMin = 10;
     const llegadaRecintoMin = startMin + abordajeMin + effIdaMin;
-    const terminoEventoMin = llegadaRecintoMin + eventStayMin;
+    const terminoEventoMin = getEffectiveApptStart(llegadaRecintoMin) + eventStayMin;
     const retornoHogarMin = terminoEventoMin + effRetornoMin;
     const totalCircuitoMin = abordajeMin + effIdaMin + eventStayMin + effRetornoMin;
 
@@ -3059,7 +3068,7 @@ function updateServiceTimeline(idaMin, abordajeMin, stayMin, retornoMin, rawTota
   if($('#tlHoraRecogidaLabel')) $('#tlHoraRecogidaLabel').textContent = 'Hora de inicio en domicilio:';
   if($('#tlHoraLlegadaDestinoLabel')) $('#tlHoraLlegadaDestinoLabel').textContent = 'Llegada estimada al recinto:';
   const llegadaDestinoMin = startMin + abordajeMin + idaMin;
-  const salidaDestinoMin = llegadaDestinoMin + stayMin;
+  const salidaDestinoMin = getEffectiveApptStart(llegadaDestinoMin) + stayMin;
   const retornoHogarMin = salidaDestinoMin + retornoMin;
   const isRoundTrip = tripMultiplier === 2;
 
