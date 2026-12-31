@@ -6344,16 +6344,15 @@ function abrirModalFinalizarAtencionAdmin(svcId, options){
   const endPactadoMin = (startMin + durMin) % 1440;
   const endPactadoStr = fm(endPactadoMin);
 
-  const todayLocal = (typeof TODAY !== 'undefined' && TODAY) ? TODAY : new Date().toLocaleDateString('sv-SE');
-  const isSameDayAsService = !s.date || (s.date === todayLocal);
-
-  if(!s.endedAt && isSameDayAsService){
-    s.endedAt = new Date().toISOString();
-    s.endActualTime = new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false });
+  const nowDt = new Date();
+  const nowHHMM = `${String(nowDt.getHours()).padStart(2, '0')}:${String(nowDt.getMinutes()).padStart(2, '0')}`;
+  if(!s.endedAt && !isSvcCompleted(s.st)){
+    s.endedAt = nowDt.toISOString();
+    s.endActualTime = nowHHMM;
   }
 
   const startStr = s.startActualTime || fm(startMin);
-  const endStr = (options && options.horaCierre) || (isSameDayAsService ? s.endActualTime : '') || endPactadoStr;
+  const endStr = (options && options.horaCierre) || (isSvcCompleted(s.st) && s.endActualTime ? s.endActualTime : nowHHMM);
 
   if($('#adm_horaInicioReal')) $('#adm_horaInicioReal').value = startStr;
   if($('#adm_horaCierreReal')) $('#adm_horaCierreReal').value = endStr;
