@@ -446,7 +446,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px;bord
         <span id="adm_co_lbl_tiempo" style="font-size:11px;color:#64748b;font-weight:600"></span>
       </div>
       <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:3px">
-        <span style="color:#475569">Subtotal Atención TENS + Desplazamiento:</span>
+        <span id="adm_co_lbl_subtotal" style="color:#475569">Subtotal Atención TENS + Desplazamiento:</span>
         <b id="adm_co_subtotal_servicio" style="color:#0f172a">$0</b>
       </div>
       <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:3px">
@@ -1734,6 +1734,9 @@ async function syncCentralizedBlocksAdmin(){
             }
 
             const isRemoteSinTraslado = (detectedMode === '3' || (detectedMode === '4' && subtypeVal === 'sin_traslado') || r.svc_type === '3' || r.modalidad === '3' || String(r.svc_type || '').includes('3') || (r.svc_type === '4' && (r.subtipo === 'sin_traslado' || r.eventSubtype === 'sin_traslado')));
+            const remoteSinTrasladoLabel = (detectedMode === '4' || r.svc_type === '4' || String(r.svc_type || '').includes('4'))
+              ? 'No aplica (Asistencia en recinto / evento)'
+              : 'No aplica (Atención en domicilio)';
 
             if(!exists){
               D.svcs.push({
@@ -1753,7 +1756,7 @@ async function syncCentralizedBlocksAdmin(){
                 coordRut: (parsedTaxDoc && parsedTaxDoc.type === 'factura') ? parsedTaxDoc.rut : '',
                 ph: r.coord_phone || r.contacto,
                 from: r.from_addr || r.origen,
-                to: isRemoteSinTraslado ? 'No aplica (Atención en domicilio)' : (r.to_addr || r.destino || 'Centro Médico'),
+                to: isRemoteSinTraslado ? remoteSinTrasladoLabel : (r.to_addr || r.destino || 'Centro Médico'),
                 depto: r.depto || '',
                 mob: r.mob || 'Autovalente',
                 ayudaTecnica: (r.ayuda_tecnica || r.ayudaTecnica || (r.obs && r.obs.match(/\[Ayuda Técnica:\s*([^\]]+)\]/) ? r.obs.match(/\[Ayuda Técnica:\s*([^\]]+)\]/)[1] : '') || 'Ninguna (autovalente / no requiere implementos)'),
@@ -1832,8 +1835,8 @@ async function syncCentralizedBlocksAdmin(){
                 if(!exists.taxGiro && parsedTaxDoc.giro) exists.taxGiro = parsedTaxDoc.giro;
                 if(!exists.taxDir && parsedTaxDoc.direccion) exists.taxDir = parsedTaxDoc.direccion;
               }
-              if(isRemoteSinTraslado && exists.to && !exists.to.includes('No aplica')){
-                exists.to = 'No aplica (Atención en domicilio)';
+              if(isRemoteSinTraslado && (!exists.to || exists.to.includes('No aplica') || !exists.to.includes('No aplica'))){
+                exists.to = remoteSinTrasladoLabel;
               }
               if(isRemoteSinTraslado && (!exists.ayudaTecnica || exists.ayudaTecnica.includes('No aplica')) && (r.ayuda_tecnica || r.ayudaTecnica)){
                 exists.ayudaTecnica = r.ayuda_tecnica || r.ayudaTecnica;
@@ -4250,7 +4253,7 @@ function sendAdminQuoteWhatsApp(){
   const date = ($('#aq_date') && $('#aq_date').value) || U.date || TODAY;
   const time = ($('#aq_time') && $('#aq_time').value) || '10:00';
   const isSinTraslado = (qState.mode === '3') || (qState.mode === '4' && qState.eventSubtype === 'sin_traslado');
-  const to = isSinTraslado ? 'No aplica (Atención en domicilio)' : sanitizePlaceLabel(($('#aq_to') && $('#aq_to').value.trim()) || from);
+  const to = isSinTraslado ? (qState.mode === '4' ? 'No aplica (Asistencia en recinto / evento)' : 'No aplica (Atención en domicilio)') : sanitizePlaceLabel(($('#aq_to') && $('#aq_to').value.trim()) || from);
   const durMin = qState.durationMin || 120;
   const startMin = tm(time);
 
@@ -4780,7 +4783,7 @@ async function saveAdminBooking(ev, forceConfirm = false){
   const depto = ($('#aq_depto') && $('#aq_depto').value.trim()) || '';
   const fullFrom = from + (depto && !from.includes(depto) ? ` (${depto})` : '');
   const isSinTraslado = (qState.mode === '3') || (qState.mode === '4' && qState.eventSubtype === 'sin_traslado');
-  const to = isSinTraslado ? 'No aplica (Atención en domicilio)' : sanitizePlaceLabel(($('#aq_to') && $('#aq_to').value.trim()) || 'Centro Médico');
+  const to = isSinTraslado ? (qState.mode === '4' ? 'No aplica (Asistencia en recinto / evento)' : 'No aplica (Atención en domicilio)') : sanitizePlaceLabel(($('#aq_to') && $('#aq_to').value.trim()) || 'Centro Médico');
   const mob = ($('#aq_mob') && $('#aq_mob').value) || 'Autovalente';
   const ayudaTecnica = ($('#aq_ayuda_tecnica')) ? $('#aq_ayuda_tecnica').value : '';
   const req = [];
@@ -5460,7 +5463,7 @@ function card(s){
 
       <div style="margin:8px 0;line-height:1.4">
         <div><b>📍 Origen:</b> ${e(s.from)}${(s.depto && !s.from.includes(s.depto)) ? ' ('+e(s.depto)+')' : ''}</div>
-        <div><b>🏥 Destino:</b> ${e(s.to)}</div>
+        <div><b>🏥 Destino:</b> ${e((String(s.svcType || s.svc_type || '').startsWith('4') && (s.eventSubtype === 'sin_traslado' || s.subtipo === 'sin_traslado' || String(s.to || '').toLowerCase().includes('no aplica'))) ? 'No aplica (Asistencia en recinto / evento)' : s.to)}</div>
         <div style="margin-top:4px">
           <a class="b" href="https://waze.com/ul?q=${qo}&navigate=yes" target="_blank" rel="noopener">🚗 Waze Origen</a>
           <a class="b" href="https://www.google.com/maps/dir/?api=1&origin=${qo}&destination=${q}" target="_blank" rel="noopener">🗺️ Google Maps Ruta</a>
@@ -6183,6 +6186,10 @@ function onFieldCheckoutRecalc(){
     ? `${calc.effectivePlaceMin}m en lugar${calc.travelAndBoardingMin > 0 ? ` · ${calc.travelAndBoardingMin}m ruta` : ''}`
     : `${calc.rawElapsedMin}m en lugar`;
   if($('#adm_co_lbl_tiempo')) $('#adm_co_lbl_tiempo').innerHTML = `${(calc.billedMin / 60).toFixed(1)} hrs facturadas (${placeMinText}) ${badgeTimeFloor}`;
+  const isSinTrasladoModal = (calc.mode === '3') || (calc.mode === '4' && (s.eventSubtype === 'sin_traslado' || s.subtipo === 'sin_traslado' || String(s.obs || '').includes('Sin Traslado') || !s.to || s.to === s.from || String(s.to).toLowerCase().includes('no aplica') || String(s.to).toLowerCase().includes('sin traslado') || String(s.to).toLowerCase().includes('recinto')));
+  if($('#adm_co_lbl_subtotal')){
+    $('#adm_co_lbl_subtotal').textContent = isSinTrasladoModal ? 'Subtotal Servicio:' : 'Subtotal Atención TENS + Desplazamiento:';
+  }
   if($('#adm_co_subtotal_servicio')) $('#adm_co_subtotal_servicio').textContent = $c(calc.subtotalServicio);
   if($('#adm_co_total_servicio')) $('#adm_co_total_servicio').textContent = $c(calc.totalServicio);
   if($('#adm_co_parking_amount')) $('#adm_co_parking_amount').textContent = '+' + $c(calc.parking);
@@ -7037,7 +7044,7 @@ function renderReservaCard(s){
           <b>Contratante:</b> ${e(s.coord || '—')} ${waLink ? `(<a href="${waLink}" target="_blank" rel="noopener" style="color:#059669;font-weight:700;text-decoration:none" title="Enviar WhatsApp al contratante">💬 +${waPh}</a>)` : `(${e(s.ph || '—')})`}
         </div>
         <div><b>Origen:</b> ${e(s.from || '—')}${(s.depto && !String(s.from || '').includes(s.depto)) ? ' ('+e(s.depto)+')' : ''}</div>
-        <div><b>Destino:</b> ${e(s.to || '—')}</div>
+        <div><b>Destino:</b> ${e((String(s.svcType || s.svc_type || '').startsWith('4') && (s.eventSubtype === 'sin_traslado' || s.subtipo === 'sin_traslado' || String(s.to || '').toLowerCase().includes('no aplica'))) ? 'No aplica (Asistencia en recinto / evento)' : (s.to || '—'))}</div>
         <div><b>Movilidad:</b> ${e(s.mob || 'Autovalente')}</div>
         <div><b>Ayuda Técnica:</b> <span style="color:var(--pri);font-weight:600">${e(s.ayudaTecnica || s.ayuda_tecnica || 'Ninguna (autovalente / no requiere implementos)')}</span></div>
         ${(() => {
