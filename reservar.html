@@ -1302,8 +1302,8 @@ const REQ_BY_MODE = {
 const PRESET_HOURS=['08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00'];
 
 const SVC_NAMES = {
-  '1': '1. Servicio Integral (Acompañamiento + Movilidad Asistida)',
-  '2': '2. Movilidad Asistida',
+  '1': '1. Movilidad Asistida',
+  '2': '2. Movilidad',
   '3': '3. Cuidados a Domicilio y Trámites Peatonales',
   '4': '4. Acompañamiento Clínico en Eventos Sociales y Celebraciones',
   '5': "5. Programas Especiales Regionales (RM, Valparaíso y O'Higgins)"
@@ -4457,10 +4457,10 @@ function seed(){
       {id:'t1',nom:'Daniela González Bouyssieres',rut:'Registro SIS Nº 442762',tel:'+56929990095',veh:'Unidad 1 · Vehículo Equipado Clase A2',col:'#0f766e',act:true}
     ],
     svcs:[
-      sv(1,'t1',dMananaOcupada,'08:30',120,'Rosa Medina',82,'1. Servicio Integral · Control cardiológico','Andrea Medina','+56977778888','Maipú, Av. Los Pajaritos 1450','Clínica Santa María, Providencia','Silla de ruedas plegable',['Acompañamiento en box médico','Control de signos vitales'],true,42000,21000,'Confirmado',{block:'manana',svcType:'1'}),
+      sv(1,'t1',dMananaOcupada,'08:30',120,'Rosa Medina',82,'1. Movilidad Asistida · Control cardiológico','Andrea Medina','+56977778888','Maipú, Av. Los Pajaritos 1450','Clínica Santa María, Providencia','Silla de ruedas plegable',['Acompañamiento en box médico','Control de signos vitales'],true,42000,21000,'Confirmado',{block:'manana',svcType:'1'}),
       sv(2,'t1',dInterregional,'08:00',360,'Jorge Salas',76,'5. Programas Interregionales (Región de Valparaíso) · Control Oncológico','Luis Salas','+56966665555','Viña del Mar, Av. Libertad 450','Instituto Nacional del Cáncer, Santiago','Camina con asistencia/bastón',['Acompañamiento en box médico','Control de signos vitales'],true,300000,150000,'Confirmado',{block:'full',fullDay:true,svcType:'5',blocksPrevNight:true}),
       sv(3,'t1',dEventoNocturno,'22:00',360,'María Opazo',84,'4. Acompañamiento a Eventos Sociales · Matrimonio familiar','Pía Opazo','+56944443333','Maipú, Camino a Rinconada 800','Centro de Eventos, Calera de Tango','Silla de ruedas plegable',['Control de signos vitales','Asistencia de higiene/confort'],true,80000,40000,'Confirmado',{block:'noche',svcType:'4',blocksNextMorning:true}),
-      sv(4,'t1',dDosTurnos,'08:30',120,'Héctor Muñoz',79,'1. Servicio Integral · Control traumatología','Carmen Muñoz','+56955556666','Maipú, Pajaritos 2200','Hospital del Trabajador, Providencia','Camina con bastón',['Acompañamiento en box médico'],true,42000,21000,'Confirmado',{block:'manana',svcType:'1'}),
+      sv(4,'t1',dDosTurnos,'08:30',120,'Héctor Muñoz',79,'1. Movilidad Asistida · Control traumatología','Carmen Muñoz','+56955556666','Maipú, Pajaritos 2200','Hospital del Trabajador, Providencia','Camina con bastón',['Acompañamiento en box médico'],true,42000,21000,'Confirmado',{block:'manana',svcType:'1'}),
       sv(5,'t1',dDosTurnos,'15:00',180,'Elena Valdés',81,'2. Traslado con Espera · Sesión Kinesiología','Carlos Valdés','+56933332222','Maipú, Segunda Transversal 500','Centro Médico, Las Condes','Silla de ruedas plegable',['Acompañamiento en box médico'],true,36000,18000,'Confirmado',{block:'tarde',svcType:'2'})
     ],
     blocks:[]
@@ -5993,7 +5993,7 @@ window.updateSectionsVisibilityBySemaforo = updateSectionsVisibilityBySemaforo;
 
 function getSemaforoRedWaText(semaforo){
   const mode = ($('#b_svc_type') && $('#b_svc_type').value) || '1';
-  let svcName = SVC_NAMES[mode] || '1. Servicio Integral (Acompañamiento + Movilidad Asistida)';
+  let svcName = SVC_NAMES[mode] || '1. Movilidad Asistida';
   if(mode === '4'){
     const isConEvento = (selectedEventSubMode === 'con_traslado');
     svcName = isConEvento ? '4. Acompañamiento Clínico en Eventos Sociales y Celebraciones (Con Movilidad Asistida)' : '4. Acompañamiento Clínico en Eventos Sociales y Celebraciones (Sin desplazamiento)';
@@ -6746,7 +6746,7 @@ async function submitBooking(ev){
   if($('#b_time') && !$('#b_time').value && timeStr) $('#b_time').value = timeStr;
   if(hRecSub && !hRecSub.value && timeStr) hRecSub.value = timeStr;
   window.hora_recogida = timeStr;
-  const dur = getSelectedTotalMinutes();
+  let dur = getSelectedTotalMinutes();
 
   if(!selectedBlock && timeStr && !isInter){
     const tmMins = tm(timeStr);
@@ -6758,7 +6758,20 @@ async function submitBooking(ev){
   const capEval = evaluateDateCapacity(date);
   const targetBlockObj = isInter ? capEval.interregional : (selectedBlock ? (selectedBlock === 'manana' ? capEval.manana : (selectedBlock === 'noche' ? capEval.noche : capEval.tarde)) : { available: false });
   const start = timeStr ? getSlotStartMin(timeStr, selectedBlock) : 0;
-  const endMin = start + dur;
+  let endMin = start + dur;
+  const appTimeEarly = ($('#appTimeInput') && $('#appTimeInput').value) || ($('#hora-cita-medica') && $('#hora-cita-medica').value) || '';
+  if((mode === '1' || mode === '2') && appTimeEarly){
+    const idaMinEst = (typeof lastRouteIdaMin === 'number' && lastRouteIdaMin > 0) ? lastRouteIdaMin : 30;
+    const retMinEst = (tripMultiplier === 2) ? ((typeof lastRouteVueltaMin === 'number' && lastRouteVueltaMin > 0) ? lastRouteVueltaMin : idaMinEst) : 0;
+    const stayMinEst = +($('#selStayDestino') ? $('#selStayDestino').value : 60) || 60;
+    const arrivalMinEst = start + 10 + idaMinEst;
+    const apptRaw = tm(appTimeEarly);
+    if(!isNaN(apptRaw)){
+      const apptEff = Math.max(arrivalMinEst, apptRaw < arrivalMinEst - 720 ? apptRaw + 1440 : apptRaw);
+      endMin = apptEff + stayMinEst + retMinEst;
+      dur = Math.max(dur, endMin - start);
+    }
+  }
   const shiftEnd = getShiftEndTime(selectedBlock);
   const isMiddayCase = (!isInter && (window.isMiddaySpecial || (start >= 720 && start < 840) || (selectedBlock === 'manana' && endMin > 720 && endMin <= 840)));
   let exceedsShift = false;
@@ -7419,7 +7432,7 @@ async function submitBooking(ev){
     (isMiddayCase ? `• ⚠️ Atención: Horario especial sujeto a confirmación de factibilidad.\n` : '') +
     `• Dirección: ${from}${depto ? ` (${depto})` : ''}\n` +
     (showDest ? `• Destino / Recinto: ${to}\n` : '') +
-    (showMap && (mode === '1' || mode === '2') ? `${mode === '1' ? `• Tiempo de acompañamiento en destino: ${fmtHoursClean(+$('#selStayDestino').value || 60)}\n` : ''}• Recorrido: ${modeLabel} (${fmtTotalKm} = ${$c(lastKmCost)})\n` : '') +
+    (showMap && mode === '1' ? `• Tiempo de acompañamiento en destino: ${fmtHoursClean(+$('#selStayDestino').value || 60)}\n` : '') +
     (showMap && mode === '4' && selectedEventSubMode === 'con_traslado' ? `• Recorrido: Ida y Vuelta puerta a puerta (traslado incluido en tarifa plana)\n` : '') +
     `• Valor Total Real: ${$c(lastFinalTotal)}\n` +
     `• Abono 50% para Reservar: ${$c(lastAbono50)}\n` +
@@ -7495,7 +7508,6 @@ async function submitBooking(ev){
         <li><span>⏱️ <b>${mode === '5' ? 'Programa y Tiempo:' : (mode === '4' ? 'Plan de Cobertura:' : 'Jornada y Tiempo:')}</b></span> <span>${mode === '5' ? e(lastInterBreakdown) : (mode === '4' ? `${e(currentDurationText)} · Tarifa Plana Cerrada` : `${e(getJornadaLabel(currentJornada, mode))} · ${dur} min (${$c(lastTimeCost)})`)}</span></li>
         ${showMap && (mode === '1' || mode === '2') ? `
           <li><span>⭕ <b>Sector Comunal:</b></span> <span>${e(ringLabel)}</span></li>
-          <li><span>🛣️ <b>Desplazamiento clínico en ruta (Ida y Vuelta):</b></span> <span><b>${e(fmtTotalKm)}</b> (${$c(lastKmCost)})</span></li>
         ` : ''}
         <li style="background:var(--mist);border-color:var(--teal)">
           <span>💰 <b>VALOR REAL TOTAL A PAGAR:</b></span> <span style="font-size:1.15rem;font-weight:800;color:var(--teal)">${$c(lastFinalTotal)}</span>

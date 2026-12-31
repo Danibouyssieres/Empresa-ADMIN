@@ -263,7 +263,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px;bord
       <div>
         <div><b>Origen:</b> <span id="pdfDirOrigen">—</span></div>
         <div id="pdfRowDestino"><b>Destino:</b> <span id="pdfDirDestino">—</span></div>
-        <div><b>Modalidad:</b> <span id="pdfSvcModalidad">1. Servicio Integral (Acompañamiento + Movilidad Asistida)</span></div>
+        <div><b>Modalidad:</b> <span id="pdfSvcModalidad">1. Movilidad Asistida</span></div>
       </div>
       <div>
         <div><b>Ayuda Técnica:</b> <span id="pdfAyudaTecnica" style="font-weight:700;color:#0f766e">Silla de Ruedas del servicio</span></div>
@@ -693,9 +693,9 @@ const INTER_EXTRAS = {
 
 
 const RINGS_DATA = [
-  { id: 1, name: 'Anillo 1 (Maipú y alrededores)', minFare: 25000, comunas: ['Cerrillos', 'Maipú', 'Padre Hurtado'] },
-  { id: 2, name: 'Anillo 2 (Santiago Centro, Sur y Poniente)', minFare: 35000, comunas: ['Calera de Tango', 'Cerro Navia', 'El Bosque', 'Estación Central', 'La Cisterna', 'La Granja', 'La Pintana', 'Lo Espejo', 'Lo Prado', 'Pedro Aguirre Cerda', 'Pudahuel', 'Quinta Normal', 'San Bernardo', 'San Joaquín', 'San Miguel', 'San Ramón', 'Santiago Centro'] },
-  { id: 3, name: 'Anillo 3 (Sector Oriente y perímetro urbano)', minFare: 50000, comunas: ['Conchalí', 'Huechuraba', 'Independencia', 'La Florida', 'La Reina', 'Las Condes', 'Lo Barnechea', 'Macul', 'Ñuñoa', 'Peñaflor', 'Peñalolén', 'Providencia', 'Puente Alto', 'Quilicura', 'Recoleta', 'Renca', 'Vitacura'] }
+  { id: 1, name: 'Sector 1 (Maipú y alrededores)', minFare: 25000, comunas: ['Cerrillos', 'Maipú', 'Padre Hurtado'] },
+  { id: 2, name: 'Sector 2 (Santiago Centro, Sur y Poniente)', minFare: 35000, comunas: ['Calera de Tango', 'Cerro Navia', 'El Bosque', 'Estación Central', 'La Cisterna', 'La Granja', 'La Pintana', 'Lo Espejo', 'Lo Prado', 'Pedro Aguirre Cerda', 'Pudahuel', 'Quinta Normal', 'San Bernardo', 'San Joaquín', 'San Miguel', 'San Ramón', 'Santiago Centro'] },
+  { id: 3, name: 'Sector 3 (Sector Oriente y perímetro urbano)', minFare: 50000, comunas: ['Conchalí', 'Huechuraba', 'Independencia', 'La Florida', 'La Reina', 'Las Condes', 'Lo Barnechea', 'Macul', 'Ñuñoa', 'Peñaflor', 'Peñalolén', 'Providencia', 'Puente Alto', 'Quilicura', 'Recoleta', 'Renca', 'Vitacura'] }
 ];
 
 const MEDICAL_PLACES = [
@@ -765,9 +765,9 @@ function detectRingFromText(addrText, lat, lon){
   }
   if(lat && lon){
     const dMaipu = haversineKm(-33.505, -70.76, lat, lon);
-    if(dMaipu <= 8.5) return { ring: RINGS_DATA[0], comuna: 'Sector Anillo 1' };
-    if(dMaipu <= 18.5) return { ring: RINGS_DATA[1], comuna: 'Sector Anillo 2' };
-    return { ring: RINGS_DATA[2], comuna: 'Sector Anillo 3' };
+    if(dMaipu <= 8.5) return { ring: RINGS_DATA[0], comuna: 'Sector 1' };
+    if(dMaipu <= 18.5) return { ring: RINGS_DATA[1], comuna: 'Sector 2' };
+    return { ring: RINGS_DATA[2], comuna: 'Sector 3' };
   }
   return { ring: RINGS_DATA[0], comuna: 'Maipú (por defecto)' };
 }
@@ -2386,7 +2386,7 @@ function form(){
         <div>
           <label for="aq_mode"><b>Modalidad de Servicio *</b></label>
           <select id="aq_mode" onchange="onAdminModeChange()" style="font-weight:700">
-            <option value="1" selected>1. Servicio Integral (Acompañamiento + Movilidad Asistida)</option>
+            <option value="1" selected>1. Movilidad Asistida</option>
             <option value="2">2. Movilidad Asistida</option>
             <option value="3">3. Cuidados a Domicilio</option>
             <option value="4">4. Acompañamiento en Eventos Sociales</option>
@@ -4237,8 +4237,8 @@ function sendAdminQuoteWhatsApp(){
   const cleanPhone = phoneDigits ? ('569' + phoneDigits) : '56929990095';
 
   const modeNames = {
-    '1': '1. Servicio Integral (Acompañamiento + Movilidad Asistida)',
-    '2': '2. Movilidad Asistida',
+    '1': '1. Movilidad Asistida',
+    '2': '2. Movilidad',
     '3': '3. Cuidados a Domicilio',
     '4': '4. Acompañamiento en Eventos Sociales',
     '5': "5. Programas Especiales Regionales (RM, Valparaíso y O'Higgins)"
@@ -4443,7 +4443,7 @@ ${breakdown}• *TOTAL COTIZADO:* ${$c(qState.totalFare)}
 • Tipo de Cuenta: Cuenta Corriente
 • N° de Cuenta: 994989122
 • R.U.T.: 78.521.776-4
-• Titular: Movilidad y Salud Asistida SpA
+• Titular: Servicios Integrales de Asistencia, Cuidados y Traslados SpA
 • Correo de comprobantes: contacto@movilidadysaludasistida.cl
 
 🏥 *INCLUYE:* ${incluyeText}
@@ -6085,11 +6085,11 @@ function renderFieldCheckoutSummary(s){
   if(!sumEl) return;
 
   const modeNames = {
-    '1': 'Modalidad 1: Servicio Integral',
-    '2': 'Modalidad 2: Movilidad Asistida',
-    '3': 'Modalidad 3: Cuidados a Domicilio',
-    '4': 'Modalidad 4: Acompañamiento en Eventos',
-    '5': "Modalidad 5: Programas Especiales Regionales (RM, Valparaíso y O'Higgins)"
+    '1': '1. Movilidad Asistida',
+    '2': '2. Movilidad',
+    '3': '3. Cuidados a Domicilio',
+    '4': '4. Acompañamiento en Eventos',
+    '5': "5. Programas Especiales Regionales (RM, Valparaíso y O'Higgins)"
   };
 
   let detectedMode = s.svcType || s.svc_type || s.modalidad || s.mode;
@@ -6105,7 +6105,7 @@ function renderFieldCheckoutSummary(s){
   detectedMode = String(detectedMode || '1').replace(/^([1-5]).*$/, '$1');
 
   const ringDet = detectRingFromText(s.from || '', null, null);
-  const ringName = ringDet ? ringDet.ring.name : 'Anillo 1';
+  const ringName = ringDet ? ringDet.ring.name : 'Sector 1';
 
   sumEl.innerHTML = `
     <div style="font-weight:700;color:var(--pri);font-size:.92rem">${e(s.pat)} (${s.age} años) · ${modeNames[detectedMode || '1']}</div>
@@ -6300,7 +6300,7 @@ ${calc.descuentoManual > 0 ? `• Descuento / Ajuste aplicado: -${$c(calc.descue
 • Tipo de Cuenta: Cuenta Corriente
 • N° de Cuenta: 994989122
 • R.U.T.: 78.521.776-4
-• Titular: Movilidad y Salud Asistida SpA
+• Titular: Servicios Integrales de Asistencia, Cuidados y Traslados SpA
 • Correo de comprobantes: contacto@movilidadysaludasistida.cl
 
 *(Si el saldo se cancela en terreno, disponemos de terminal POS CompraAquí para tarjeta de débito/crédito o efectivo)*.
@@ -6575,7 +6575,7 @@ function ejecutarFinalizacionYDescargaPdfAdmin(customOpts){
   const cleanOrigen = (s.from || '').replace(/\s*\([^)]*anillo[^)]*\)/gi, '').trim();
   const origenPdf = cleanOrigen + ((s.depto && !cleanOrigen.includes(s.depto)) ? ` (${s.depto})` : '');
   if($('#pdfDirOrigen')) $('#pdfDirOrigen').textContent = origenPdf;
-  if($('#pdfAnilloComunal')) $('#pdfAnilloComunal').textContent = calc.ringName || 'Anillo 1';
+  if($('#pdfAnilloComunal')) $('#pdfAnilloComunal').textContent = calc.ringName || 'Sector 1';
   
   const isSinTraslado = (mode === '3') || (mode === '4' && (s.eventSubtype === 'sin_traslado' || s.subtipo === 'sin_traslado' || String(s.obs || '').includes('Sin Traslado') || !s.to || s.to === s.from || String(s.to).toLowerCase().includes('no aplica') || String(s.to).toLowerCase().includes('sin traslado') || String(s.to).toLowerCase().includes('recinto'))) || String(s.to || '').toLowerCase().includes('no aplica');
   const rowDestino = $('#pdfRowDestino');
@@ -6584,8 +6584,8 @@ function ejecutarFinalizacionYDescargaPdfAdmin(customOpts){
   }
   if($('#pdfDirDestino')) $('#pdfDirDestino').textContent = isSinTraslado ? (mode === '4' ? 'No aplica (Atención directa en recinto)' : 'No aplica (Atención en domicilio)') : sanitizePlaceLabel(s.to || s.from);
   const MODALIDAD_LABELS_PDF = {
-    '1': '1. Servicio Integral (Acompañamiento + Movilidad Asistida)',
-    '2': '2. Movilidad Asistida',
+    '1': '1. Movilidad Asistida',
+    '2': '2. Movilidad',
     '3': '3. Cuidados a Domicilio',
     '4': '4. Acompañamiento en Eventos Sociales',
     '5': "5. Programas Especiales Regionales (RM, Valparaíso y O'Higgins)"
@@ -6713,8 +6713,8 @@ function ejecutarFinalizacionYDescargaPdfAdmin(customOpts){
       if(!isSinTraslado && (calc.kmCost > 0 || mode === '1' || mode === '2')){
         itemsHtml += `
           <tr>
-            <td style="padding:6px 10px;border:1px solid #cbd5e1;box-sizing:border-box">Desplazamiento Clínico en Ruta</td>
-            <td style="padding:6px 10px;border:1px solid #cbd5e1;box-sizing:border-box">${calc.kmTot.toFixed(1).replace('.', ',')} km ida/vuelta × $1.000/km${calc.floorApplied ? ` (Piso Mínimo Comunal ${calc.ringName}: ${$c(calc.ringFloor)})` : ''}</td>
+            <td style="padding:6px 10px;border:1px solid #cbd5e1;box-sizing:border-box">Desplazamiento asistido en ruta (Ida y vuelta)</td>
+            <td style="padding:6px 10px;border:1px solid #cbd5e1;box-sizing:border-box">Valor cerrado según Sector${calc.floorApplied ? ` (Piso Mínimo ${calc.ringName}: ${$c(calc.ringFloor)})` : ''}</td>
             <td style="padding:6px 12px;border:1px solid #cbd5e1;text-align:right;box-sizing:border-box;white-space:nowrap">${$c(calc.kmCost)}</td>
           </tr>
         `;
@@ -6950,7 +6950,9 @@ function renderReservaEconBreakdown(s){
   const total = s.fare || 0;
   const abono = s.abono || Math.round(total * 0.5);
   const paid = s.paid || 0;
-  const saldo = Math.max(0, total - paid);
+  const saldo = (paid >= total || isSvcCompleted(s.st))
+    ? 0
+    : (paid >= abono ? Math.max(0, total - paid) : Math.max(0, total - abono));
 
   return `
     <div class="res-econ-grid">
