@@ -5570,13 +5570,13 @@ function calculateFieldLiquidation(s, elapsedMin, parkingAmount, customAbono, de
   } else if (mode === '3') {
     if (ringId === 2) {
       minDurationMin = 180;
-      timeFloorReason = 'Mínimo de 3 hrs en Anillo 2';
+      timeFloorReason = 'Mínimo de 3 hrs en Sector 2';
     } else if (ringId === 3) {
       minDurationMin = 240;
-      timeFloorReason = 'Mínimo de 4 hrs en Anillo 3';
+      timeFloorReason = 'Mínimo de 4 hrs en Sector 3';
     } else {
       minDurationMin = 120;
-      timeFloorReason = 'Mínimo de 2 hrs en Anillo 1';
+      timeFloorReason = 'Mínimo de 2 hrs en Sector 1';
     }
   } else if (mode === '4' || mode === '5') {
     minDurationMin = 240;
@@ -5888,6 +5888,7 @@ function calculateFieldLiquidation(s, elapsedMin, parkingAmount, customAbono, de
     }
     tiempoBaseCost = Number(s.timeCost ?? s.time_cost ?? 0);
 
+    let pactadaDestMin = pactadaMin;
     const explicitTimeCost = Number(s.timeCost ?? s.time_cost ?? 0);
     const estPactadaCost = Math.round((Math.max(minDurationMin, Math.ceil(pactadaDestMin / 30) * 30) / 60) * (hourlyRate || 12000));
     const contractTimeCost = mode === '3'
@@ -5898,7 +5899,6 @@ function calculateFieldLiquidation(s, elapsedMin, parkingAmount, customAbono, de
               ? estPactadaCost
               : Math.max(0, baseContractFare - kmCost)));
     let contractBilledMin = Math.round((contractTimeCost / (hourlyRate || 12000)) * 60);
-    let pactadaDestMin = pactadaMin;
 
     if (mode === '1') {
       let stayMinContract = Number(s.stayMin ?? s.stay_min ?? 0);
