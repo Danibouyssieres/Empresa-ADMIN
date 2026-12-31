@@ -268,7 +268,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px;bord
       <div>
         <div><b>Ayuda Técnica:</b> <span id="pdfAyudaTecnica" style="font-weight:700;color:#0f766e">Silla de Ruedas del servicio</span></div>
         <div><b>Fecha Atención:</b> <span id="pdfFechaServicio">07/11/2026</span></div>
-        <div><b>Horario Pactado:</b> <span id="pdfHorarioPactado">09:00 a 11:00 hrs</span> · <b>Cierre Real:</b> <span id="pdfHoraCierreReal">11:00 hrs</span></div>
+        <div><b>Horario Pactado:</b> <span id="pdfHorarioPactado">09:00 a 11:00 hrs</span> · <b>Inicio Real:</b> <span id="pdfHoraInicioReal">09:00 hrs</span> · <b>Cierre Real:</b> <span id="pdfHoraCierreReal">11:00 hrs</span></div>
       </div>
     </div>
   </div>
@@ -5888,7 +5888,15 @@ function calculateFieldLiquidation(s, elapsedMin, parkingAmount, customAbono, de
     }
     tiempoBaseCost = Number(s.timeCost ?? s.time_cost ?? 0);
 
-    const contractTimeCost = mode === '3' ? baseContractFare : Math.max(0, baseContractFare - kmCost);
+    const explicitTimeCost = Number(s.timeCost ?? s.time_cost ?? 0);
+    const estPactadaCost = Math.round((Math.max(minDurationMin, Math.ceil(pactadaDestMin / 30) * 30) / 60) * (hourlyRate || 12000));
+    const contractTimeCost = mode === '3'
+      ? baseContractFare
+      : (explicitTimeCost > 0
+          ? explicitTimeCost
+          : ((ring.minFare > 0 && baseContractFare === ring.minFare && (estPactadaCost + kmCost) < ring.minFare)
+              ? estPactadaCost
+              : Math.max(0, baseContractFare - kmCost)));
     let contractBilledMin = Math.round((contractTimeCost / (hourlyRate || 12000)) * 60);
     let pactadaDestMin = pactadaMin;
 
@@ -5936,7 +5944,7 @@ function calculateFieldLiquidation(s, elapsedMin, parkingAmount, customAbono, de
       diffMin = 0;
       extraBlocks = 0;
       extraCost = 0;
-      subtotalReal = baseContractFare;
+      subtotalReal = mode === '3' ? baseContractFare : (kmCost + tiempoBaseCost);
     } else {
       // RECÁLCULO DINÁMICO HACIA ARRIBA: Superó el tiempo contratado (retraso en terreno)
       const rawExtra = effectiveElapsedMin > pactadaDestMin ? (effectiveElapsedMin - pactadaDestMin) : (currentBilledMin - contractBilledMin);
@@ -5946,20 +5954,21 @@ function calculateFieldLiquidation(s, elapsedMin, parkingAmount, customAbono, de
       billedMin = contractBilledMin + (extraBlocks * 30);
       horasBase = Math.round((contractBilledMin / 60) * 10) / 10;
       tiempoBaseCost = contractTimeCost;
-      subtotalReal = baseContractFare + extraCost;
+      subtotalReal = (mode === '3' ? baseContractFare : (kmCost + tiempoBaseCost)) + extraCost;
     }
   }
 
-  // Regla de piso mínimo garantizado (Anillo 1: $18k, Anillo 2: $35k, Anillo 3: $50k)
+  // Regla de piso mínimo garantizado (Sector 1: $25k, Sector 2: $35k, Sector 3: $50k)
   const ringFloor = (mode === '4' || mode === '5' || mode === '3') ? 0 : ring.minFare;
 
   let cobroTotal = subtotalReal;
   let floorApplied = false;
+  let floorAdjustment = 0;
 
   if(ringFloor > 0 && subtotalReal < ringFloor){
+    floorAdjustment = ringFloor - subtotalReal;
     cobroTotal = ringFloor;
     floorApplied = true;
-    kmCost = Math.max(kmCost, ringFloor - tiempoBaseCost);
   }
 
   // REGLA ARITMÉTICA ESTRICTA:
@@ -6017,6 +6026,7 @@ function calculateFieldLiquidation(s, elapsedMin, parkingAmount, customAbono, de
     extraCost,
     timeCost: tiempoBaseCost,
     subtotalReal,
+    floorAdjustment,
     ringName: ring.name,
     ringFloor,
     cobroTotal: subtotalServicio,
@@ -6431,8 +6441,9 @@ function ejecutarFinalizacionYDescargaPdfAdmin(customOpts){
 
   const hInicio = ($('#adm_horaInicioReal') && $('#adm_horaInicioReal').value) || s.startActualTime || fm(s.start || 540);
   const startMin = (hInicio && tm(hInicio)) ? tm(hInicio) : (s.start || 540);
+  const pactadoStartMin = s.start || 540;
   const durMin = s.dur || 120;
-  const endPactadoMin = (startMin + durMin) % 1440;
+  const endPactadoMin = (pactadoStartMin + durMin) % 1440;
   const endPactadoStr = fm(endPactadoMin);
 
   const cierreMin = tm(horaCierre);
@@ -6602,7 +6613,8 @@ function ejecutarFinalizacionYDescargaPdfAdmin(customOpts){
   }
   if($('#pdfAyudaTecnica')) $('#pdfAyudaTecnica').textContent = finalAyudaTecnica;
   if($('#pdfFechaServicio')) $('#pdfFechaServicio').textContent = s.date;
-  if($('#pdfHorarioPactado')) $('#pdfHorarioPactado').textContent = `${fm(startMin)} a ${endPactadoStr} hrs`;
+  if($('#pdfHorarioPactado')) $('#pdfHorarioPactado').textContent = `${fm(pactadoStartMin)} a ${endPactadoStr} hrs`;
+  if($('#pdfHoraInicioReal')) $('#pdfHoraInicioReal').textContent = `${hInicio} hrs`;
   if($('#pdfHoraCierreReal')) $('#pdfHoraCierreReal').textContent = `${horaCierre} hrs`;
 
   // Tabla de items con desglose: 3 columnas (Concepto, Cálculo/Detalle, Monto)
@@ -6715,8 +6727,17 @@ function ejecutarFinalizacionYDescargaPdfAdmin(customOpts){
         itemsHtml += `
           <tr>
             <td style="padding:6px 10px;border:1px solid #cbd5e1;box-sizing:border-box">Desplazamiento asistido en ruta (Ida y vuelta)</td>
-            <td style="padding:6px 10px;border:1px solid #cbd5e1;box-sizing:border-box">Valor cerrado según Sector${calc.floorApplied ? ` (Piso Mínimo ${calc.ringName}: ${$c(calc.ringFloor)})` : ''}</td>
+            <td style="padding:6px 10px;border:1px solid #cbd5e1;box-sizing:border-box">Valor cerrado según Sector</td>
             <td style="padding:6px 12px;border:1px solid #cbd5e1;text-align:right;box-sizing:border-box;white-space:nowrap">${$c(calc.kmCost)}</td>
+          </tr>
+        `;
+      }
+      if(calc.floorApplied && calc.floorAdjustment > 0){
+        itemsHtml += `
+          <tr style="background:#f0fdfa;color:#0f766e">
+            <td style="padding:6px 10px;border:1px solid #cbd5e1;box-sizing:border-box"><b>Ajuste tarifa mínima garantizada (${e(calc.ringName)})</b></td>
+            <td style="padding:6px 10px;border:1px solid #cbd5e1;box-sizing:border-box">Diferencia para completar piso mínimo de ${$c(calc.ringFloor)}</td>
+            <td style="padding:6px 12px;border:1px solid #cbd5e1;text-align:right;font-weight:700;box-sizing:border-box;white-space:nowrap">+${$c(calc.floorAdjustment)}</td>
           </tr>
         `;
       }
