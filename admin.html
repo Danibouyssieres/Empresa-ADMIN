@@ -2390,7 +2390,7 @@ function form(){
           <label for="aq_mode"><b>Modalidad de Servicio *</b></label>
           <select id="aq_mode" onchange="onAdminModeChange()" style="font-weight:700">
             <option value="1" selected>1. Movilidad Asistida</option>
-            <option value="2">2. Movilidad Asistida</option>
+            <option value="2">2. Movilidad</option>
             <option value="3">3. Cuidados a Domicilio</option>
             <option value="4">4. Acompañamiento en Eventos Sociales</option>
             <option value="5">5. Programas Especiales Regionales (RM, Valparaíso y O'Higgins)</option>
@@ -2506,7 +2506,7 @@ function form(){
             <label for="aq_depto" style="font-size:11px;color:var(--mut);font-weight:600">Depto / Block / N° de Casa / Condominio (opcional)</label>
             <input type="text" id="aq_depto" placeholder="Depto, torre, block o condominio (opcional)" value="" oninput="saveAdminQuoterDraft()" style="margin-top:2px">
           </div>
-          <small id="aq_ring_badge" style="font-size:11px;color:var(--mut);font-weight:700;display:block;margin-top:4px">Ingrese dirección de origen para detectar comuna y anillo.</small>
+          <small id="aq_ring_badge" style="font-size:11px;color:var(--mut);font-weight:700;display:block;margin-top:4px">Ingrese dirección de origen para detectar comuna y sector.</small>
         </div>
 
         <div style="position:relative" id="col_destino">
@@ -2521,7 +2521,7 @@ function form(){
             <input type="number" id="aq_km" min="0" step="any" value="0" oninput="calcAdminQuote()" style="font-weight:700">
             <button type="button" id="btn_calc_km" onclick="autoCalcAdminKm()" title="Estimar km automáticos">📍 Recalcular</button>
           </div>
-          <small id="lbl_km_note" style="font-size:11px;color:var(--mut)">$1.000 por km en circuito de ida y vuelta.</small>
+          <small id="lbl_km_note" style="font-size:11px;color:var(--mut)">Referencia interna de ruta (ida y vuelta).</small>
         </div>
       </div>
 
@@ -2556,7 +2556,7 @@ function form(){
         </div>
 
         <div id="q_floor_alert" style="margin-top:10px;font-size:12px;color:var(--pri);display:none">
-          ℹ️ Se aplicó la <b>tarifa mínima legal comunal garantizada</b> para el sector.
+          ℹ️ Se aplicó la <b>tarifa mínima garantizada</b> para el sector.
         </div>
       </div>
 
@@ -3125,7 +3125,7 @@ function onAdminModeChange(){
     if(colKm) colKm.style.display = 'block';
     if(kmInput) { kmInput.disabled = false; kmInput.style.opacity = '1'; }
     if(btnKm) btnKm.style.display = 'inline-block';
-    if(lblKmNote) lblKmNote.textContent = '$1.000 por km en circuito de ida y vuelta.';
+    if(lblKmNote) lblKmNote.textContent = 'Referencia interna de ruta (ida y vuelta).';
     if(badge){
       badge.style.display = 'block';
       badge.textContent = `${qState.ring.name} detectado (Piso legal: ${$c(qState.ring.minFare)})`;
@@ -3351,7 +3351,7 @@ function updateAdminRingBadge(){
   if(!badge) return;
   const fromVal = ($('#aq_from') && $('#aq_from').value.trim()) || '';
   if(!fromVal){
-    badge.textContent = 'Ingrese dirección de origen para detectar comuna y anillo.';
+    badge.textContent = 'Ingrese dirección de origen para detectar comuna y sector.';
     badge.style.color = 'var(--mut)';
     return;
   }
@@ -4088,7 +4088,7 @@ function calcAdminQuote(){
   if($('#q_floor_alert')){
     $('#q_floor_alert').style.display = floorApplied ? 'block' : 'none';
     if(floorApplied && qState.ring){
-      $('#q_floor_alert').innerHTML = `ℹ️ Se aplicó la <b>tarifa mínima legal comunal garantizada</b> para ${qState.ring.name} (${$c(qState.ring.minFare)}).`;
+      $('#q_floor_alert').innerHTML = `ℹ️ Se aplicó la <b>tarifa mínima garantizada</b> para ${qState.ring.name} (${$c(qState.ring.minFare)}).`;
     }
   }
 
