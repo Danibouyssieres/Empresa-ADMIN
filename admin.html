@@ -6415,7 +6415,8 @@ function ejecutarFinalizacionYDescargaPdfAdmin(customOpts){
   const cleanFolio = formatFolioMSA(s.folio, s.id);
   const patName = s.pat || 'Paciente';
   const patAge = s.age || '75';
-  const patDx = s.dx || 'Atención médica';
+  const rawDx = String(s.dx || '').replace(/^\s*[1-5]\.\s*[^·]+·\s*/i, '').trim();
+  const patDx = (rawDx && rawDx !== '.' && rawDx !== '-') ? rawDx : 'Atención médica';
   let modeRaw = s.svcType || s.svc_type || s.modalidad || s.mode || s.serviceType;
   if (!modeRaw || modeRaw === '1') {
     const obsText = `${s.obs || ''} ${s.ruta || ''} ${s.dx || ''}`;
